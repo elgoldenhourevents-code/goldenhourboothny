@@ -20,3 +20,14 @@ These are **sample/stand-in images, not Golden Hour events**. Replace with real 
 | photo-12.jpg | Balloons & confetti on floor, no people (spare) | Kaboompics (kaboompics.com) | https://www.pexels.com/photo/floor-covered-in-confetti-and-balloons-5716522/ | Pexels License |
 
 `og-image.jpg` = 1200×630 crop of photo-06.
+
+## Real event photos (added 2026-12-06)
+
+These are photographs of the Golden Hour Booth NY setup, provided by the owner. They replaced two stock tiles (`our-booth-venue` and `party-guests-instant-camera` derivatives stay in this folder but are unused; `instant-print-couple-props` and `wedding-couple-holding-instant-prints` are also unused). Remaining gallery stock images are still listed above / in PHOTO-CREDITS.txt.
+
+| File | Subject |
+|---|---|
+| booth-red-backdrop.jpg | Photo booth with red tufted backdrop under a tent (hero + gallery) |
+| booth-red-backdrop-front.jpg | Same tented setup, showing more of the booth |
+| booth-silver-sparkle.jpg | Photo booth with a silver sparkle backdrop in a ballroom |
+| booth-printer-table.jpg | Photo booth beside a printer and props table in a ballroom |

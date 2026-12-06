@@ -38,3 +38,8 @@
 .hero-seal img{width:100%;height:auto;display:block}
 @media (max-width:560px){.hero-seal{width:168px;height:168px;margin-bottom:1rem}}
 @media (prefers-reduced-motion:reduce){.hero-seal{animation:none}}
+
+/* Real booth setup photo in the hero (Dec 2026) */
+.hero-photo{position:absolute;inset:0;margin:0;border-radius:22px;overflow:hidden;box-shadow:0 25px 50px #0c0c1073}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 36%;display:block}
+.gallery .g img.setup-photo{object-position:center 36%}

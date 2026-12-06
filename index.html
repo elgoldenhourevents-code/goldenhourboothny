@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png?v=20261206">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261206">
 <link rel="manifest" href="/site.webmanifest?v=20261206">
-<link rel="stylesheet" href="styles.css?v=20261206">
+<link rel="stylesheet" href="styles.css?v=20261206p">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -168,16 +168,14 @@
       </form>
       <ul class="hero-points"><li>Unlimited photos</li><li>Friendly attendant</li><li>Custom strip design</li></ul>
     </div>
-    <div class="hero-visual" aria-hidden="true">
-      <div class="strip strip-a">
-        <div class="frame f1"></div><div class="frame f2"></div><div class="frame f3"></div><div class="frame f4"></div>
-        <p class="strip-cap">Golden Hour &middot; 2026</p>
-      </div>
-      <div class="strip strip-b">
-        <div class="frame f3"></div><div class="frame f1"></div><div class="frame f4"></div><div class="frame f2"></div>
-        <p class="strip-cap">Memories you can hold</p>
-      </div>
-      <div class="hero-badge"><strong>2&times;6</strong><span>strips in<br>~10 sec</span></div>
+    <div class="hero-visual">
+      <figure class="hero-photo">
+        <picture>
+          <source type="image/webp" srcset="assets/booth-red-backdrop-480.webp?v=20261206p 480w, assets/booth-red-backdrop-800.webp?v=20261206p 800w" sizes="(max-width:760px) 90vw, 420px">
+          <img src="assets/booth-red-backdrop-800.jpg?v=20261206p" width="800" height="1732" alt="Golden Hour Booth NY photo booth with red tufted backdrop at a tented event" decoding="async" fetchpriority="high">
+        </picture>
+      </figure>
+      <div class="hero-badge" aria-hidden="true"><strong>2&times;6</strong><span>strips in<br>~10 sec</span></div>
     </div>
   </div>
 </section>
@@ -316,13 +314,13 @@
 <section id="gallery" class="section">
   <div class="container">
     <h2 class="section-title reveal">Gallery</h2>
-    <p class="section-sub reveal"><span class="sample-tag">Sample photos</span> Some photos are stock images for illustration. Tap any photo to enlarge.</p>
-    <!-- SAMPLE GALLERY: free stock stand-in photos (Pexels License, see assets/CREDITS.md). Replace with real Golden Hour event photos and update alt text. -->
+    <p class="section-sub reveal">Photos of our booth at events, plus some stock images for illustration. Tap any photo to enlarge.</p>
+    <!-- Gallery: first four tiles are real Golden Hour Booth NY setup photos (Dec 2026). Remaining tiles are free stock stand-ins (Pexels License, see assets/CREDITS.md), to be replaced when more real event photos arrive. -->
     <div class="gallery">
-      <a href="assets/our-booth-venue.jpg" data-full="assets/our-booth-venue.webp" class="g tall reveal"><picture><source type="image/webp" srcset="assets/our-booth-venue-480.webp 480w, assets/our-booth-venue-800.webp 800w" sizes="(max-width:760px) 50vw, 380px"><img src="assets/our-booth-venue-800.jpg" alt="The Golden Hour Booth NY photo booth set up at an event venue, with print strips and markers on the table" loading="lazy" decoding="async"></picture></a>
-      <a href="assets/party-guests-instant-camera.jpg" data-full="assets/party-guests-instant-camera.webp" class="g reveal"><picture><source type="image/webp" srcset="assets/party-guests-instant-camera-480.webp 480w, assets/party-guests-instant-camera-800.webp 800w" sizes="(max-width:760px) 50vw, 380px"><img src="assets/party-guests-instant-camera-800.jpg" alt="Friends snapping instant photos at a house party" loading="lazy" decoding="async"></picture></a>
-      <a href="assets/instant-print-couple-props.jpg" data-full="assets/instant-print-couple-props.webp" class="g reveal"><picture><source type="image/webp" srcset="assets/instant-print-couple-props-480.webp 480w, assets/instant-print-couple-props-800.webp 800w" sizes="(max-width:760px) 50vw, 380px"><img src="assets/instant-print-couple-props-800.jpg" alt="Instant print of a couple posing with mustache and star-glasses props" loading="lazy" decoding="async"></picture></a>
-      <a href="assets/wedding-couple-holding-instant-prints.jpg" data-full="assets/wedding-couple-holding-instant-prints.webp" class="g tall-d reveal"><picture><source type="image/webp" srcset="assets/wedding-couple-holding-instant-prints-480.webp 480w, assets/wedding-couple-holding-instant-prints-800.webp 800w" sizes="(max-width:760px) 50vw, 380px"><img src="assets/wedding-couple-holding-instant-prints-800.jpg" alt="Bride and groom holding instant prints at their wedding reception" loading="lazy" decoding="async"></picture></a>
+      <a href="assets/booth-red-backdrop.jpg?v=20261206p" data-full="assets/booth-red-backdrop.webp?v=20261206p" class="g tall reveal"><picture><source type="image/webp" srcset="assets/booth-red-backdrop-480.webp?v=20261206p 480w, assets/booth-red-backdrop-800.webp?v=20261206p 800w" sizes="(max-width:760px) 50vw, 380px"><img class="setup-photo" src="assets/booth-red-backdrop-800.jpg?v=20261206p" width="800" height="1732" alt="Golden Hour Booth NY photo booth with red tufted backdrop at a tented event" loading="lazy" decoding="async"></picture></a>
+      <a href="assets/booth-silver-sparkle.jpg?v=20261206p" data-full="assets/booth-silver-sparkle.webp?v=20261206p" class="g tall reveal"><picture><source type="image/webp" srcset="assets/booth-silver-sparkle-480.webp?v=20261206p 480w, assets/booth-silver-sparkle-800.webp?v=20261206p 800w" sizes="(max-width:760px) 50vw, 380px"><img class="setup-photo" src="assets/booth-silver-sparkle-800.jpg?v=20261206p" width="800" height="1732" alt="Golden Hour Booth NY photo booth with a silver sparkle backdrop in a ballroom" loading="lazy" decoding="async"></picture></a>
+      <a href="assets/booth-red-backdrop-front.jpg?v=20261206p" data-full="assets/booth-red-backdrop-front.webp?v=20261206p" class="g reveal"><picture><source type="image/webp" srcset="assets/booth-red-backdrop-front-480.webp?v=20261206p 480w, assets/booth-red-backdrop-front-800.webp?v=20261206p 800w" sizes="(max-width:760px) 50vw, 380px"><img class="setup-photo" src="assets/booth-red-backdrop-front-800.jpg?v=20261206p" width="800" height="1732" alt="Golden Hour Booth NY photo booth and red tufted backdrop set up under a tent" loading="lazy" decoding="async"></picture></a>
+      <a href="assets/booth-printer-table.jpg?v=20261206p" data-full="assets/booth-printer-table.webp?v=20261206p" class="g reveal"><picture><source type="image/webp" srcset="assets/booth-printer-table-480.webp?v=20261206p 480w, assets/booth-printer-table-800.webp?v=20261206p 800w" sizes="(max-width:760px) 50vw, 380px"><img class="setup-photo" src="assets/booth-printer-table-800.jpg?v=20261206p" width="800" height="1732" alt="Golden Hour Booth NY photo booth beside a printer and props table in a ballroom" loading="lazy" decoding="async"></picture></a>
       <a href="assets/guest-mustache-glasses-props-gold-fringe.jpg" data-full="assets/guest-mustache-glasses-props-gold-fringe.webp" class="g tall reveal"><picture><source type="image/webp" srcset="assets/guest-mustache-glasses-props-gold-fringe-480.webp 480w, assets/guest-mustache-glasses-props-gold-fringe-800.webp 800w" sizes="(max-width:760px) 50vw, 380px"><img src="assets/guest-mustache-glasses-props-gold-fringe-800.jpg" alt="Guest with mustache and glasses props in front of a gold fringe backdrop" loading="lazy" decoding="async"></picture></a>
       <a href="assets/photo-booth-strip-print.jpg" data-full="assets/photo-booth-strip-print.webp" class="g reveal"><picture><source type="image/webp" srcset="assets/photo-booth-strip-print-480.webp 480w, assets/photo-booth-strip-print-800.webp 800w" sizes="(max-width:760px) 50vw, 380px"><img src="assets/photo-booth-strip-print-800.jpg" alt="Black-and-white photo booth strip print of a couple" loading="lazy" decoding="async"></picture></a>
     </div>
