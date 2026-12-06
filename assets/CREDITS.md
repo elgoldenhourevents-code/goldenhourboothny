@@ -23,11 +23,11 @@ These are **sample/stand-in images, not Golden Hour events**. Replace with real 
 
 ## Real event photos (added 2026-12-06)
 
-These are photographs of the Golden Hour Booth NY setup, provided by the owner. They replaced two stock tiles (`our-booth-venue` and `party-guests-instant-camera` derivatives stay in this folder but are unused; `instant-print-couple-props` and `wedding-couple-holding-instant-prints` are also unused). Remaining gallery stock images are still listed above / in PHOTO-CREDITS.txt.
+These are photographs of the Golden Hour Booth NY setup, provided by the owner. The red tufted tent photo is used only in the hero (not repeated in the gallery). The gallery uses the other three real photos once each, plus stock tiles listed above / in PHOTO-CREDITS.txt. Unused stock derivatives (`our-booth-venue`, `party-guests-instant-camera`, `instant-print-couple-props`) remain in this folder.
 
 | File | Subject |
 |---|---|
-| booth-red-backdrop.jpg | Photo booth with red tufted backdrop under a tent (hero + gallery) |
+| booth-red-backdrop.jpg | Photo booth with red tufted backdrop under a tent (hero only) |
 | booth-red-backdrop-front.jpg | Same tented setup, showing more of the booth |
 | booth-silver-sparkle.jpg | Photo booth with a silver sparkle backdrop in a ballroom |
 | booth-printer-table.jpg | Photo booth beside a printer and props table in a ballroom |
