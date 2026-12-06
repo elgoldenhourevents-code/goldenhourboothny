@@ -1,13 +1,15 @@
 Golden Hour Booth NY - gallery photo credits (record only; not displayed on site)
 
-Real setup photos (owner-provided, added 2026-12-06). Each real photo is used once on the site:
+Real setup photos (owner-provided, added 2026-12-06). Each real photo is used once, and no two gallery tiles show the same scene:
 Hero only                   assets/booth-holiday-white.jpg      Two white photo booths in a holiday-decorated room
 Gallery slot 1 (tall)       assets/booth-silver-sparkle.jpg     Photo booth with a silver sparkle backdrop in a ballroom
 Gallery slot 2 (tall)       assets/booth-red-backdrop.jpg       Photo booth with red tufted backdrop at a tented event
-Gallery slot 3              assets/booth-red-backdrop-front.jpg Photo booth and red tufted backdrop under a tent
-Gallery slot 4              assets/booth-printer-table.jpg      Photo booth beside a printer and props table in a ballroom
-Gallery slot 5              assets/booth-flower-wall.jpg        White photo booth beside a pink flower wall with a Happy Birthday neon sign
+Gallery slot 3              assets/booth-printer-table.jpg      Photo booth beside a printer and props table in a ballroom
+Gallery slot 4              assets/booth-flower-wall.jpg        White photo booth beside a pink flower wall with a Happy Birthday neon sign
 
-Remaining stock tile, Pexels License (https://www.pexels.com/license/), downloaded 2026-10-26, resized to max 1000px wide/1500px tall, JPEG q80:
+Remaining stock tiles, Pexels License (https://www.pexels.com/license/), downloaded 2026-10-26, resized to max 1000px wide/1500px tall, JPEG q80:
+Slot 5 (tall)   assets/guest-mustache-glasses-props-gold-fringe.jpg https://www.pexels.com/photo/a-man-holding-wine-glass-and-eyeglasses-with-moustache-paper-cut-outs-6519369/  Photographer: RDNE Stock project
 Slot 6          assets/photo-booth-strip-print.jpg                 https://www.pexels.com/photo/flatlay-4550433/  Photographer: cottonbro studio
 Share image     assets/og-logo-seal.jpg = seal logo card (unchanged)
+
+Omitted from the gallery (same tent scene as slot 2): assets/booth-red-backdrop-front.jpg
