@@ -23,11 +23,13 @@ These are **sample/stand-in images, not Golden Hour events**. Replace with real 
 
 ## Real event photos (added 2026-12-06)
 
-These are photographs of the Golden Hour Booth NY setup, provided by the owner. The red tufted tent photo is used only in the hero (not repeated in the gallery). The gallery uses the other three real photos once each, plus stock tiles listed above / in PHOTO-CREDITS.txt. Unused stock derivatives (`our-booth-venue`, `party-guests-instant-camera`, `instant-print-couple-props`) remain in this folder.
+These are photographs of the Golden Hour Booth NY setup, provided by the owner. The holiday white-booth photo is used only in the hero. The gallery uses five other real photos once each, plus one stock tile listed in PHOTO-CREDITS.txt. Unused stock derivatives remain in this folder.
 
 | File | Subject |
 |---|---|
-| booth-red-backdrop.jpg | Photo booth with red tufted backdrop under a tent (hero only) |
+| booth-holiday-white.jpg | Two white photo booths in a holiday-decorated room (hero only) |
+| booth-red-backdrop.jpg | Photo booth with red tufted backdrop under a tent (gallery) |
+| booth-flower-wall.jpg | White photo booth beside a pink flower wall with a Happy Birthday neon sign |
 | booth-red-backdrop-front.jpg | Same tented setup, showing more of the booth |
 | booth-silver-sparkle.jpg | Photo booth with a silver sparkle backdrop in a ballroom |
 | booth-printer-table.jpg | Photo booth beside a printer and props table in a ballroom |

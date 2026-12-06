@@ -39,7 +39,18 @@
 @media (max-width:560px){.hero-seal{width:168px;height:168px;margin-bottom:1rem}}
 @media (prefers-reduced-motion:reduce){.hero-seal{animation:none}}
 
-/* Real booth setup photo in the hero (Dec 2026) */
-.hero-photo{position:absolute;inset:0;margin:0;border-radius:22px;overflow:hidden;box-shadow:0 25px 50px #0c0c1073}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 36%;display:block}
+/* Real booth photos (Dec 2026). Hero is 693px wide — no upscale crop box. */
+.hero-visual{height:auto;max-width:420px;width:100%}
+.hero-photo{position:relative;inset:auto;margin:0;border-radius:22px;overflow:hidden;box-shadow:0 25px 50px #0c0c1073}
+.hero-photo img{width:100%;height:auto;object-fit:contain;object-position:center 48%;display:block}
 .gallery .g img.setup-photo{object-position:center 36%}
+.gallery .g img.setup-photo-left{object-position:25% 40%}
+.hero-badge{right:auto;left:10px;bottom:14px}
+.dj-note{margin:1.4rem 0 0;padding:1.15rem 1.4rem;border:1px solid rgba(232,163,61,.28);border-radius:var(--radius);background:rgba(22,22,27,.62)}
+.dj-note h3{margin:0;font-family:var(--serif);font-size:1.25rem;color:var(--accent2)}
+.dj-note p{margin:.35rem 0 0;color:var(--muted)}
+.dj-note a{font-weight:700}
+@media (max-width:760px){
+  .hero-visual{height:auto;max-width:min(420px,100%);width:100%;margin-left:auto;margin-right:auto}
+  .hero-badge{width:84px;height:84px;right:auto;left:8px;bottom:10px}
+}
