@@ -100,3 +100,8 @@ body:has(.mobile-bar) .cookie-banner{bottom:calc(84px + env(safe-area-inset-bott
 body:has(.hero-cta) .cookie-banner{left:auto;right:1rem;transform:translateY(140%)}
 body:has(.hero-cta) .cookie-banner.show{transform:none}
 }
+
+/* Quick facts row: 3 items after the years item was removed */
+.trust .trust-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:800px;margin-inline:auto}
+@media(max-width:760px){.trust .trust-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.trust .trust-grid span{font-size:.85rem}}
+@media(max-width:420px){.trust .trust-grid{grid-template-columns:1fr;gap:.8rem}}
