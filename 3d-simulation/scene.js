@@ -722,11 +722,6 @@ const SALSA = {};
     led.position.set(sx * (HEAD_W / 2 + 0.001), 0, 0.015);
     classicHead.add(led);
   }
-  // back: tilt lever
-  const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.07, 8), knobMat);
-  lever.rotation.x = Math.PI / 2 - 0.5;
-  lever.position.set(0.05, -0.02, -HEAD_D / 2 - 0.03);
-  classicHead.add(lever);
 
 
   // ---- New pill-shaped booth head (default) ----
@@ -844,13 +839,6 @@ const SALSA = {};
     halo.userData.shadow = true; // glow only: not part of the booth's physical size (size measurements skip it)
     halo.renderOrder = 2;
     newHead.add(halo);
-  }
-  // back: tilt lever
-  {
-    const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.07, 8), neckDark);
-    lever.rotation.x = Math.PI / 2 - 0.5;
-    lever.position.set(0.04, -0.12, -0.17);
-    newHead.add(lever);
   }
 
   const head = new THREE.Group(); // container holding both head variants; only one visible at a time

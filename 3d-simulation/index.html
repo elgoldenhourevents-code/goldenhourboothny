@@ -139,7 +139,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
   function start(){
     if(started)return; started=true;
     btn.hidden=true; loading.hidden=false;
-    import('/3d-simulation/scene.js?v=8').then(function(){loading.hidden=true;}).catch(function(e){
+    import('/3d-simulation/scene.js?v=9').then(function(){loading.hidden=true;}).catch(function(e){
       loading.textContent='The 3D view could not load on this device. The picture above shows the setup.';
       console.error(e);
     });
