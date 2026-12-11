@@ -1981,6 +1981,11 @@ canvas.addEventListener('pointermove', (e) => {
   e.preventDefault();
 }, true);
 const inspUp = (e) => {
+  // When inspecting, this handler swallows the event (stopImmediatePropagation), so the tap tracker
+  // never sees the pointerup. Touch pointerIds are unique per touch, so the stale id used to stay in
+  // `pointers` and every later tap was treated as a multi-touch and ignored (strip ungrabbable after
+  // closing the print by tapping outside).
+  if (inspectOpen && ip.has(e.pointerId)) { pointers.delete(e.pointerId); if (pointers.size === 0) gesture = null; }
   if (!inspectOpen || !ip.has(e.pointerId)) return;
   e.stopImmediatePropagation();
   ip.delete(e.pointerId);
