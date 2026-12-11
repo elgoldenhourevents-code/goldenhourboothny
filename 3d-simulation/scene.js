@@ -352,8 +352,12 @@ const TABLE = { x: -1.25, z: -0.15, w: 1.2, d: 0.6, h: 0.76 }; // layout v3: whe
     const panel = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, metalness: 0 }));
     // tilt with the tapered front side
     const ang = Math.atan2(taper, y1 - y0);
-    panel.rotation.x = -ang;
-    panel.position.set(0, (y0 + y1) / 2, hd - taper / 2 + 0.012);
+    // Lester (Dec 11): the printed panel faces the visitors / start-camera side (+z world), not the backdrop.
+    // The table is turned 180 deg (rotation.y = PI), so that side is the table's local -z side.
+    panel.rotation.order = 'YXZ';
+    panel.rotation.y = Math.PI;   // turn the panel round so its printed face points out of the local -z side (text not mirrored)
+    panel.rotation.x = ang;       // follow the taper of the local -z side (top leans outward)
+    panel.position.set(0, (y0 + y1) / 2, -(hd - taper / 2 + 0.012));
     t.add(panel);
   }
   // prop: one black satin top hat with a gold band (fedora, party glasses and cream sign removed at Lester's request)
