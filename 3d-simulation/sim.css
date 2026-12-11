@@ -68,3 +68,22 @@
 @media(prefers-reduced-motion:reduce){.sim-spinner{animation:none}.sim-poster,#sim-canvas{transition:none}}
 
 .sim-carpet-label{margin-top:.35rem}
+
+/* Phones: vertical swipes on the 3D view scroll the page; sideways drag rotates, pinch zooms */
+@media (pointer: coarse){.sim-stage,#sim-canvas{touch-action:pan-y}}
+/* Phones: show the 3D viewer first, then the view buttons and backdrop/carpet controls, so the booth is on screen without scrolling */
+@media(max-width:900px){
+  .sim-hero{padding:1.2rem 0 .5rem}
+  .sim-slogan{margin-bottom:.8rem}
+  .sim-panel{display:flex;flex-direction:column}
+  .sim-stage{order:1}
+  .sim-views{order:2;border-top:1px solid rgba(232,163,61,.25)}
+  .sim-controls{order:3;border-top:1px solid rgba(232,163,61,.25)}
+  .sim-panel .ed-panel{order:4}
+}
+/* Landscape phones: keep the viewer within the screen height */
+@media(max-width:900px) and (orientation:landscape){
+  .sim-hero{display:none}
+  .sim-slogan{font-size:1.6rem;margin-bottom:.5rem}
+  .sim-stage{aspect-ratio:auto;height:calc(100vh - 84px);height:calc(100svh - 84px)}
+}

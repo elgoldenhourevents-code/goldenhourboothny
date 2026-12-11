@@ -931,11 +931,15 @@ const controls = new THREE.OrbitControls(camera, canvas);
 controls.enableDamping = !reduceMotion;
 controls.dampingFactor = 0.12;
 controls.enablePan = false;
-controls.minDistance = 1.2;
-controls.maxDistance = 9;
+controls.minDistance = 5.6;   // Full setup: closest zoom still keeps the whole booth in view (Booth front allows closer, see setView)
+controls.maxDistance = 11;    // phones start at distance 9 (portrait pull-back), so leave a little room to zoom out
 controls.minPolarAngle = 0.05;
 controls.maxPolarAngle = Math.PI / 2 - 0.04;
 controls.autoRotate = false;
+
+// Phones: let a vertical swipe that starts on the 3D view scroll the page (pan-y) instead of trapping it.
+// Sideways drags still rotate, pinch still zooms. OrbitControls sets touch-action:none, so override it here.
+if (isPhone || matchMedia('(pointer: coarse)').matches) { canvas.style.touchAction = 'pan-y'; stage.style.touchAction = 'pan-y'; }
 
 const VIEWS = {
   full:   { pos: [-3.1, 3.7, 6.4], target: [0.25, 0.8, -0.2] },
@@ -956,6 +960,8 @@ function setView(name) {
   p.sub(t).multiplyScalar(k).add(t);
   camera.position.copy(p);
   controls.target.copy(t);
+  // Booth front is framed on the booth itself, so it may zoom closer than the full-setup view
+  controls.minDistance = name === 'booth' ? 2.4 : 5.6;
   controls.update();
   requestRender();
 }
@@ -1002,13 +1008,19 @@ if (isPhone) {
 const select = document.getElementById('backdrop-select');
 const swatchWrap = document.getElementById('backdrop-swatches');
 BACKDROPS.forEach((b) => {
-  const o = document.createElement('option'); o.value = b.id; o.textContent = b.label; select.appendChild(o);
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'sim-swatch'; btn.dataset.id = b.id;
-  btn.setAttribute('aria-pressed', 'false');
-  btn.innerHTML = '<span class="sim-swatch-chip" style="background:' + b.swatch + '" aria-hidden="true"></span><span>' + b.label + '</span>';
+  // options and swatches are in the HTML so the layout doesn't jump when 3D loads; add any missing ones here
+  if (![...select.options].some((o) => o.value === b.id)) {
+    const o = document.createElement('option'); o.value = b.id; o.textContent = b.label; select.appendChild(o);
+  }
+  let btn = swatchWrap.querySelector('.sim-swatch[data-id="' + b.id + '"]');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'sim-swatch'; btn.dataset.id = b.id;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = '<span class="sim-swatch-chip" style="background:' + b.swatch + '" aria-hidden="true"></span><span>' + b.label + '</span>';
+    swatchWrap.appendChild(btn);
+  }
   btn.addEventListener('click', () => setBackdrop(b.id, true));
-  swatchWrap.appendChild(btn);
 });
 select.addEventListener('change', () => setBackdrop(select.value, true));
 
@@ -1128,7 +1140,7 @@ backdrop.userData.standStyle = () => backdrop.getObjectByName('stand-slim').visi
 
 // edit mode: load the editing tools only when the URL has ?edit=1
 if (params.get('edit') === '1') {
-  import('/3d-simulation/edit.js?v=1').then((m) => m.initEdit(window.__sim)).catch((e) => console.error('edit mode failed', e));
+  import('/3d-simulation/edit.js?v=2').then((m) => m.initEdit(window.__sim)).catch((e) => console.error('edit mode failed', e));
 }
 
 // ---------- red carpet on/off (public control, visibility only, one render) ----------
