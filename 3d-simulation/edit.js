@@ -116,6 +116,7 @@ export function initEdit(sim) {
     panel.querySelectorAll('[data-nudge]').forEach((b) => { b.disabled = !id; });
     sim.sloganEl.classList.toggle('ed-selected', id === 'slogan');
     updateRing();
+    window.__simEditSelected = id;
   }
 
   function changed() {
