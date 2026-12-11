@@ -1,5 +1,4 @@
 // Golden Hour Booth NY — 3D booth setup viewer (lazy-loaded module).
-let sizesReady = false; // set once the Show sizes overlay code is initialised
 // Everything is built from low-poly primitives here: no downloaded 3D models or textures.
 import * as THREE from './vendor/three-min.mjs';
 
@@ -52,7 +51,7 @@ const M = {
   floor: new THREE.MeshStandardMaterial({ color: '#6d6f76', roughness: 0.95, metalness: 0 }),
   tableTop: new THREE.MeshStandardMaterial({ color: '#151518', roughness: 0.8 }),
   cloth: new THREE.MeshStandardMaterial({ color: '#101013', roughness: 1.0 }),
-  rope: new THREE.MeshStandardMaterial({ color: '#8e1420', roughness: 0.85 }), // velvet red, same tone as the red carpet
+  rope: new THREE.MeshStandardMaterial({ color: '#1a1a1e', roughness: 1.0 }),
   printerBody: new THREE.MeshStandardMaterial({ color: '#d9dadd', roughness: 0.5 }),
   printerDark: new THREE.MeshStandardMaterial({ color: '#3a3c42', roughness: 0.55 }),
   printerSlot: new THREE.MeshStandardMaterial({ color: '#0c0c0e', roughness: 0.8 }),
@@ -60,7 +59,6 @@ const M = {
   umbrella: new THREE.MeshStandardMaterial({ color: '#f1f1ee', roughness: 0.8, side: THREE.DoubleSide }),
   led: new THREE.MeshStandardMaterial({ color: '#e8a33d', emissive: '#e8a33d', emissiveIntensity: 0.9 }),
   carpet: new THREE.MeshStandardMaterial({ color: '#8e1420', roughness: 0.95 }),
-  stanchionGold: new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.25, metalness: 0.9 }), // polished brand gold VIP posts
   feet: new THREE.MeshStandardMaterial({ color: '#e9e9e6', roughness: 0.6 }),
 };
 const backdropMat = new THREE.MeshStandardMaterial({ color: BACKDROPS[0].color, roughness: 0.92, metalness: 0 });
@@ -210,7 +208,7 @@ let backdropPanel;
     uv.needsUpdate = true;
   }
   backdropPanel = new THREE.Mesh(geo, backdropMat);
-  backdropPanel.position.y = H / 2; // panel rests on the floor (was floating 2 cm)
+  backdropPanel.position.y = H / 2 + 0.02;
   backdrop.add(backdropPanel);
   // Backdrop stand, two versions (both kept). Switchable in edit mode (?edit=1) via "Backdrop stand".
   // (A) slim: two slim white oval feet (~0.22 x 0.08 x 0.012 m) with a thin aluminium stub (~0.02 m dia.).
@@ -287,7 +285,7 @@ let backdropPanel;
 
 // ---------- black skirted prop table with DNP DS620A printer ----------
 const tableGroup = new THREE.Group();
-const TABLE = { x: 0.37, z: 1.15, w: 1.2, d: 0.6, h: 0.76 }; // beside the booth; turned so its print faces the backdrop // snug against the Salsa 1 base plate (was x: -1.35)
+const TABLE = { x: 0.37, z: 0.25, w: 1.2, d: 0.6, h: 0.76 }; // snug against the Salsa 1 base plate (was x: -1.35)
 {
   const t = tableGroup;
   // PB Backdrops "Grab a Prop / Strike a Pose" spandex table cover, ALL-BLACK version with white lettering:
@@ -356,7 +354,48 @@ const TABLE = { x: 0.37, z: 1.15, w: 1.2, d: 0.6, h: 0.76 }; // beside the booth
     panel.position.set(0, (y0 + y1) / 2, hd - taper / 2 + 0.012);
     t.add(panel);
   }
-  // prop: one black satin top hat with a gold band (fedora, party glasses and cream sign removed at Lester's request)
+  // props: realistic photo-booth hats (black felt fedora + black satin top hat), oversized party glasses, cream sign
+  // oversized photo booth party glasses lying on the table, slightly angled (replaced the pink torus)
+  {
+    const gl = new THREE.Group();
+    const frameMat = new THREE.MeshStandardMaterial({ color: '#ef7fb0', roughness: 0.18, metalness: 0.05 }); // glossy pink plastic
+    const lensMat = new THREE.MeshStandardMaterial({ color: '#1a1a22', roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.72 });
+    const LW = 0.072, LH = 0.056, T = 0.005, GAP = 0.018; // each lens ~2.8 in wide; overall ~6.5 in
+    const rimShape = (w, h, r) => {
+      const sh = new THREE.Shape();
+      sh.moveTo(-w / 2 + r, -h / 2);
+      sh.lineTo(w / 2 - r, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+      sh.lineTo(w / 2, h / 2 - r); sh.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+      sh.lineTo(-w / 2 + r, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+      sh.lineTo(-w / 2, -h / 2 + r); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+      return sh;
+    };
+    for (const sx of [-1, 1]) {
+      const cx = sx * (LW / 2 + GAP / 2);
+      const outer = rimShape(LW, LH, 0.018);
+      const hole = new THREE.Path(rimShape(LW - 2 * T * 1.6, LH - 2 * T * 1.6, 0.012).getPoints(4).reverse());
+      outer.holes.push(hole);
+      const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.006, bevelEnabled: false, curveSegments: 4 }), frameMat);
+      rim.rotation.x = -Math.PI / 2;
+      rim.position.set(cx, 0, 0);
+      gl.add(rim);
+      const lens = new THREE.Mesh(new THREE.ExtrudeGeometry(rimShape(LW - 2 * T * 1.4, LH - 2 * T * 1.4, 0.013), { depth: 0.0015, bevelEnabled: false, curveSegments: 4 }), lensMat);
+      lens.rotation.x = -Math.PI / 2;
+      lens.position.set(cx, 0.002, 0);
+      gl.add(lens);
+      // folded temple arm lying back from the outer edge
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.004, LW * 0.9), frameMat);
+      arm.position.set(sx * (LW + GAP / 2 - 0.006), 0.008, -0.012);
+      arm.rotation.y = sx * 0.12;
+      gl.add(arm);
+    }
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(GAP + 0.004, 0.005, 0.008), frameMat);
+    bridge.position.set(0, 0.004, LH / 2 - 0.012);
+    gl.add(bridge);
+    gl.position.set(-0.45 + 0.17, TABLE.h + 0.001, -0.14 + 0.08 + 0.06);
+    gl.rotation.y = 0.35;
+    t.add(gl);
+  }
   // subtle procedural felt / satin roughness-ish texture (grey noise multiplied by colour), tiny canvas, no download
   const clothTex = (contrast, seed0) => {
     const N = 64, c = document.createElement('canvas'); c.width = c.height = N;
@@ -373,9 +412,27 @@ const TABLE = { x: 0.37, z: 1.15, w: 1.2, d: 0.6, h: 0.76 }; // beside the booth
     tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 2);
     return tx;
   };
+  const feltMat = new THREE.MeshStandardMaterial({ color: '#1b1b1e', map: clothTex(0.14, 3), roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
   const satinMat = new THREE.MeshStandardMaterial({ color: '#121215', map: clothTex(0.06, 11), roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide });
   const hatBandGold = new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.35, metalness: 0.6 });
   const V2 = (r, y) => new THREE.Vector2(r, y);
+  // black felt fedora: brim, pinched crown, centre dent
+  const fedora = new THREE.Group();
+  {
+    const prof = [
+      V2(0.0, 0.004), V2(0.150, 0.004), V2(0.156, 0.010), V2(0.150, 0.016),   // curved brim edge
+      V2(0.110, 0.008), V2(0.092, 0.012),                                      // brim up to crown
+      V2(0.090, 0.030), V2(0.086, 0.085), V2(0.080, 0.108),                    // crown sides
+      V2(0.060, 0.112), V2(0.030, 0.098), V2(0.0, 0.092),                      // top with centre dent
+    ];
+    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), feltMat);
+    body.scale.z = 0.86; // pinch the crown front-to-back
+    fedora.add(body);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0915, 0.0925, 0.026, 20, 1, true), hatBandGold);
+    band.position.y = 0.027; band.scale.z = 0.87;
+    band.material = hatBandGold;
+    fedora.add(band);
+  }
   // black satin top hat: tall cylindrical crown, slightly curled brim, gold band
   const tophat = new THREE.Group();
   {
@@ -390,96 +447,59 @@ const TABLE = { x: 0.37, z: 1.15, w: 1.2, d: 0.6, h: 0.76 }; // beside the booth
     band.position.y = 0.03;
     tophat.add(band);
   }
-  // standing upright, neatly, on the open end of the table away from the printer
-  tophat.position.set(-0.32, TABLE.h + 0.001, 0.0);
-  tophat.rotation.set(0, 0, 0);
+  // lay them on the table at natural angles
+  fedora.position.set(-0.47, TABLE.h + 0.002, -0.12);
+  fedora.rotation.set(0.10, 0.6, 0.14);
+  t.add(fedora);
+  tophat.position.set(-0.16, TABLE.h + 0.002, -0.08);
+  tophat.rotation.set(-0.12, -0.4, -0.10);
   t.add(tophat);
+  const sign = new THREE.Mesh(roundedBox(0.2, 0.13, 0.006, 0.01, 0.001, 2), new THREE.MeshStandardMaterial({ color: '#f4ede0', roughness: 0.8 }));
+  sign.rotation.x = -Math.PI / 2 + 0.0;
+  sign.position.set(-0.38, TABLE.h + 0.004, 0.14);
+  sign.rotation.z = 0.3;
+  t.add(sign);
   t.position.set(TABLE.x, 0, TABLE.z);
-  t.rotation.y = Math.PI; // 'GRAB A PROP' print and printer exit face the guest area / backdrop
   scene.add(t);
   const tableShadow = contactShadow(1.7, 1.1, TABLE.x, TABLE.z, 0.4);
   tableShadow.position.set(0, 0.004, 0);
   tableGroup.add(tableShadow);
 }
 
-// DNP DS620A, modelled on DNP's official product photos (dnpphoto.com DS620A product sheet, saved in
-// /workspace/3d-booth-preview/printer-ref/). Published size 10.8" W x 14.4" D x 6.7" H = 275 x 366 x 170 mm.
-// The real unit is off-white / light grey with a black front paper door (not a black body).
-// Front (paper door + print exit) is local +z; the table is turned 180 degrees so this faces the guest area.
+// DNP DS620A: 275 W x 366 D x 170 H mm. Front print exit faces guests (+z).
 const printer = new THREE.Group();
 {
   const W = 0.275, D = 0.366, H = 0.170;
-  const shell = new THREE.MeshStandardMaterial({ color: '#e4e4e0', roughness: 0.42, metalness: 0.02 });
-  const shellShade = new THREE.MeshStandardMaterial({ color: '#d2d3d0', roughness: 0.45, metalness: 0.02 });
-  const doorBlack = new THREE.MeshStandardMaterial({ color: '#111214', roughness: 0.38, metalness: 0.05 });
-  const seam = new THREE.MeshStandardMaterial({ color: '#8d8f92', roughness: 0.6 });
-  const dark = new THREE.MeshStandardMaterial({ color: '#1a1b1e', roughness: 0.6 });
-  const fz = D / 2;
-  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); printer.add(m); return m; };
-
-  // main body: boxy, with a gently rounded top front edge (as in the official 3/4 photo)
-  const body = new THREE.Mesh(roundedBox(W, H - 0.006, D, 0.008, 0.003, 3), shell);
-  body.position.y = (H - 0.006) / 2 + 0.006;
+  const body = new THREE.Mesh(roundedBox(W, H, D, 0.012, 0.004, 3), M.printerBody);
+  body.rotation.x = 0; // roundedBox extrudes along z, so depth D is z
+  body.position.y = H / 2;
   printer.add(body);
-  // small feet
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.03, 0.006, 0.03, dark, sx * (W / 2 - 0.03), 0.003, sz * (D / 2 - 0.03));
-
-  // front fascia pieces (light grey), with the black paper door in the middle-lower part
-  const doorW = 0.19, doorH = 0.088, doorX = 0.012;
-  const door = box(doorW, doorH, 0.004, doorBlack, doorX, 0.062, fz + 0.001);
-  // door seams
-  box(doorW + 0.004, 0.002, 0.002, seam, doorX, 0.062 + doorH / 2 + 0.001, fz + 0.002);
-  box(doorW + 0.004, 0.002, 0.002, seam, doorX, 0.062 - doorH / 2 - 0.001, fz + 0.002);
-  // door handle: recessed horizontal grip near the bottom edge of the door
-  box(0.07, 0.009, 0.003, shellShade, doorX, 0.024, fz + 0.0025);
-  box(0.06, 0.004, 0.003, dark, doorX, 0.024, fz + 0.0035);
-  // small black latch at the bottom right corner
-  box(0.012, 0.008, 0.003, dark, W / 2 - 0.018, 0.012, fz + 0.002);
-
-  // print exit slot: wide horizontal dark slot above the door, with light side guides
-  const slotY = 0.128;
-  box(0.205, 0.011, 0.004, dark, 0.006, slotY, fz + 0.0015);
-  box(0.19, 0.004, 0.003, M.paper, 0.006, slotY - 0.001, fz + 0.003); // pale lip of the exit
-  for (const sx of [-1, 1]) box(0.012, 0.016, 0.004, shellShade, 0.006 + sx * 0.106, slotY, fz + 0.002);
-
-  // left control strip: buttons and small indicator lights
-  const stripX = -W / 2 + 0.02;
-  box(0.026, 0.07, 0.003, shellShade, stripX, 0.066, fz + 0.0015);
-  for (let i = 0; i < 4; i++) box(0.014, 0.003, 0.002, seam, stripX, 0.045 + i * 0.012, fz + 0.003);
-  const ledG = new THREE.MeshStandardMaterial({ color: '#3fbf5a', emissive: '#2f9f48', emissiveIntensity: 0.6, roughness: 0.4 });
-  const ledA = new THREE.MeshStandardMaterial({ color: '#d9a23a', emissive: '#b07f20', emissiveIntensity: 0.4, roughness: 0.4 });
-  box(0.005, 0.003, 0.002, ledG, stripX - 0.004, 0.092, fz + 0.003);
-  box(0.005, 0.003, 0.002, ledA, stripX + 0.005, 0.092, fz + 0.003);
-
-  // DNP logo: white-background decal with dark blue "DNP" text above the print slot
-  {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 48;
-    const g = c.getContext('2d');
-    g.fillStyle = '#e4e4e0'; g.fillRect(0, 0, 128, 48);
-    g.fillStyle = '#1f3f8f'; g.font = 'italic 700 38px Arial, Helvetica, sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('DNP', 64, 26);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.034, 0.0128), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));
-    logo.position.set(0.004, 0.15, fz + 0.0012);
-    printer.add(logo);
-  }
-
-  // 2x6 photo strip coming out of the exit, resting on the catcher tray
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.0508, 0.0015, 0.12), M.paper);
-  strip.position.set(0.006, slotY - 0.004, fz + 0.055);
-  strip.rotation.x = 0.06;
+  // top panel (slightly darker inset with buttons)
+  const topPanel = new THREE.Mesh(roundedBox(W * 0.55, D * 0.35, 0.004, 0.01, 0.001, 2), M.printerDark);
+  topPanel.rotation.x = -Math.PI / 2;
+  topPanel.position.set(W * 0.12, H + 0.001, -D * 0.2);
+  printer.add(topPanel);
+  // front: dark print-exit slot and a small front door panel
+  const door = new THREE.Mesh(roundedBox(W * 0.42, H * 0.62, 0.006, 0.006, 0.001, 2), M.printerDark);
+  door.position.set(-W * 0.2, H * 0.42, D / 2 + 0.001);
+  printer.add(door);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(W * 0.62, 0.012, 0.004), M.printerSlot);
+  slot.position.set(0, H * 0.2, D / 2 + 0.002);
+  printer.add(slot);
+  // optional printed 2x6 strip coming out of the exit
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.0508, 0.002, 0.1524), M.paper);
+  strip.position.set(0, H * 0.2, D / 2 + 0.07);
   printer.add(strip);
-  for (let i = 0; i < 2; i++) {
-    const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.044, 0.04), new THREE.MeshStandardMaterial({ color: ['#c9a27a', '#8b6b55'][i], roughness: 0.7 }));
-    ph.rotation.x = -Math.PI / 2 + 0.06;
-    ph.position.set(0.006, slotY - 0.0025, fz + 0.03 + i * 0.048);
+  for (let i = 0; i < 3; i++) {
+    const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.044, 0.04), new THREE.MeshStandardMaterial({ color: ['#c9a27a', '#8b6b55', '#d8b48f'][i], roughness: 0.7 }));
+    ph.rotation.x = -Math.PI / 2;
+    ph.position.set(0, H * 0.2 + 0.0015, D / 2 + 0.03 + i * 0.046);
     printer.add(ph);
   }
-  // print catcher tray (included accessory)
-  const tray = box(0.15, 0.003, 0.11, shellShade, 0.006, slotY - 0.012, fz + 0.05);
-  tray.rotation.x = 0.05;
-
+  // print catcher tray
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.004, 0.12), M.printerBody);
+  tray.position.set(0, H * 0.2 - 0.012, D / 2 + 0.06);
+  printer.add(tray);
   printer.position.set(0.26, TABLE.h, -0.02);
   tableGroup.add(printer);
 }
@@ -719,7 +739,6 @@ const SALSA = {};
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(HEAD_W * 1.7, HEAD_H * 1.45),
       new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, opacity: 0.8 }));
     halo.position.set(0, 0, BEZEL_FRONT + 0.004);
-    halo.userData.shadow = true; // glow only: not part of the booth's physical size (size measurements skip it)
     halo.renderOrder = 2;
     newHead.add(halo);
   }
@@ -749,8 +768,8 @@ const SALSA = {};
   booth.userData.setBoothStyle = setBoothStyle;
   booth.userData.boothStyle = () => boothStyle;
 
-  booth.position.set(1.35, 0, 1.15);
-  booth.rotation.y = Math.PI; // screen faces the backdrop; guests stand in the gap (about 2.5 m centre-to-centre, ~7 ft)
+  booth.position.set(1.35, 0, 0.25);
+  booth.rotation.y = -0.35; // angled toward the front-left like the reference booth
   scene.add(booth);
   const boothShadow = contactShadow(0.9, 1.1, 1.35, 0.3, 0.45);
   boothShadow.position.set(0, 0.004, 0.05);
@@ -761,7 +780,7 @@ const SALSA = {};
 // ---------- Yongnuo YN360 III LED light wand on a light stand (replaces the umbrella flash) ----------
 // Placement from Lester's silver-sparkle event photo: the wand stands upright on its tripod just left of
 // the Salsa 1 booth (guest view), in front of the backdrop, with its LED face toward the posing area.
-const LIGHT = { x: -0.30, z: 0.55 }; // just left of the booth, on the booth side of the guest area
+const LIGHT = { x: -0.30, z: -0.75 }; // shifted 0.32 m left so its tripod clears the 8 ft backdrop's left edge (x 0.131)
 // YN360 III specs: 583 x 48 x 24 mm (23.0 x 1.9 x 0.9 in), 805 g / 1.77 lb; LED panel about 40 cm long
 // on the front face; handle/controls at the lower end; 1/4"-20 mount. Same spot as the old flash.
 const fl = new THREE.Group();
@@ -771,15 +790,10 @@ const fl = new THREE.Group();
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.55, 6), M.pole);
     const a = (k / 3) * Math.PI * 2;
     leg.position.set(Math.sin(a) * 0.16, 0.25, Math.cos(a) * 0.16);
-    // legs splay OUTWARD and DOWN from the collar: the top of each leg stays near the column,
-    // the bottom (foot) lands on the floor further out
-    leg.rotation.x = -Math.cos(a) * 0.55;
-    leg.rotation.z = Math.sin(a) * 0.55;
+    leg.rotation.x = Math.cos(a) * 0.55;
+    leg.rotation.z = -Math.sin(a) * 0.55;
     fl.add(leg);
   }
-  const legCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.05, 8), M.printerDark);
-  legCollar.position.y = 0.47;   // collar where the three legs join the centre column
-  fl.add(legCollar);
   const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 1.62, 8), M.pole);
   stand.position.y = 0.81;
   fl.add(stand);
@@ -821,7 +835,7 @@ const fl = new THREE.Group();
   const bracket = new THREE.Group();
   bracket.position.set(0, 1.64, 0);
   const mountPos = new THREE.Vector3(LIGHT.x, 1.64 + L / 2, LIGHT.z);
-  const aimAt = new THREE.Vector3(1.25, 1.0, -0.1); // guest area between the Salsa 1 and the backdrop
+  const aimAt = new THREE.Vector3(1.25, 1.0, 1.0); // posing area in front of the Salsa 1
   const dir = aimAt.clone().sub(mountPos).normalize();
   bracket.rotation.order = 'YXZ';
   bracket.rotation.y = Math.atan2(dir.x, dir.z); // turn the LED face toward the posing area
@@ -844,22 +858,22 @@ const fl = new THREE.Group();
 // The opening between the two pairs is the guest entry; the red carpet runs through it.
 // Each post is its own group so it can be moved individually; the ropes are rebuilt to follow.
 const POSTS = [
-  { x: -2.30, z: 1.05 },  // 0 left
-  { x: -0.88, z: 1.94 },  // 1 front-left (rope to post 0 about 5.5 ft)
-  { x: -1.05, z: -1.10 }, // 2 left of the backdrop, on the guest side
-  { x:  0.31, z: -0.12 }, // 3 left edge of the guest area (rope to post 2 about 5.5 ft)
+  { x: -2.30, z: 1.05 },  // 0 left (shifted 0.25 m left to clear the 8 ft backdrop)
+  { x: -0.70, z: 2.05 },  // 1 front-left
+  { x: 0.75,  z: -0.95 }, // 2 back-middle (right edge of backdrop)
+  { x: 2.40,  z: -0.10 }, // 3 right of booth
 ];
 const stanchions = [];
 const ropes = [];
 {
   const baseGeo = new THREE.CylinderGeometry(0.16, 0.17, 0.025, 16);
-  const poleGeo = new THREE.CylinderGeometry(0.0318, 0.0318, 0.92, 12); // ~2.5 in diameter post
+  const poleGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.92, 10);
   const topGeo = new THREE.SphereGeometry(0.045, 12, 8);
   POSTS.forEach((p) => {
     const g = new THREE.Group();
-    const base = new THREE.Mesh(baseGeo, M.stanchionGold); base.position.y = 0.0125; g.add(base);
-    const pole = new THREE.Mesh(poleGeo, M.stanchionGold); pole.position.y = 0.025 + 0.46; g.add(pole);
-    const top = new THREE.Mesh(topGeo, M.stanchionGold); top.position.y = 0.935; g.add(top); // ball top ~0.98 m (38.6 in)
+    const base = new THREE.Mesh(baseGeo, M.pole); base.position.y = 0.0125; g.add(base);
+    const pole = new THREE.Mesh(poleGeo, M.pole); pole.position.y = 0.025 + 0.46; g.add(pole);
+    const top = new THREE.Mesh(topGeo, M.gold); top.position.y = 0.975; g.add(top);
     const sh = contactShadow(0.5, 0.5, 0, 0, 0.3); sh.position.set(0.05, 0.004, 0.05); g.add(sh);
     g.position.set(p.x, 0, p.z);
     scene.add(g);
@@ -873,7 +887,6 @@ const ropes = [];
   });
 }
 function updateRopes() {
-  if (sizesReady && sizesGroup.visible) buildSizes();
   ropes.forEach((rope) => {
     const [a, b] = rope.userData.pair;
     const A = stanchions[a].position, B = stanchions[b].position;
@@ -892,8 +905,8 @@ updateRopes();
 // ---------- red carpet runner: from entry gap to the front of the booth ----------
 const carpetGroup = new THREE.Group();
 {
-  const start = new THREE.Vector3(-0.55, 0, 2.85);  // at the entry gap, front edge of floor
-  const end = new THREE.Vector3(-0.50, 0, -0.70);   // into the guest area beside the backdrop
+  const start = new THREE.Vector3(0.55, 0, 2.85);   // at the entry gap, front edge of floor
+  const end = new THREE.Vector3(1.05, 0, 0.62);     // in front of the Salsa 1
   const dir = new THREE.Vector3().subVectors(end, start);
   const len = dir.length();
   const ang = Math.atan2(dir.x, dir.z);
@@ -913,44 +926,6 @@ const carpetGroup = new THREE.Group();
   scene.add(carpetGroup);
 }
 
-// ---------- scale figure: plain grey mannequin, 5'9" (1.75 m), in the guest spot between booth and backdrop ----------
-// (the minimal three bundle has no CapsuleGeometry, so a capsule = cylinder + two sphere caps, merged)
-function capsuleGeo(r, len, seg) {
-  const parts = [];
-  const cyl = new THREE.CylinderGeometry(r, r, len, seg, 1); parts.push(cyl);
-  const top = new THREE.SphereGeometry(r, seg, 6, 0, Math.PI * 2, 0, Math.PI / 2); top.translate(0, len / 2, 0); parts.push(top);
-  const bot = new THREE.SphereGeometry(r, seg, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); bot.translate(0, -len / 2, 0); parts.push(bot);
-  const pos = [], nor = [];
-  parts.forEach((g) => { const n = g.index ? g.toNonIndexed() : g; pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array); });
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  return out;
-}
-const figure = new THREE.Group();
-{
-  const grey = new THREE.MeshStandardMaterial({ color: '#8d8f95', roughness: 0.95, metalness: 0 });
-  const add = (geo, x, y, z) => { const m = new THREE.Mesh(geo, grey); m.position.set(x, y, z); m.castShadow = false; figure.add(m); return m; };
-  // legs
-  for (const sx of [-1, 1]) add(capsuleGeo(0.068, 0.70, 3, 8), sx * 0.095, 0.42, 0);
-  // hips + torso (capsule body)
-  add(capsuleGeo(0.165, 0.50, 4, 12), 0, 1.12, 0);
-  // neck
-  add(new THREE.CylinderGeometry(0.045, 0.05, 0.07, 8), 0, 1.50, 0);
-  // head
-  add(new THREE.SphereGeometry(0.105, 12, 10), 0, 1.645, 0);
-  // arms, slightly out from the body
-  for (const sx of [-1, 1]) {
-    const arm = add(capsuleGeo(0.05, 0.56, 3, 8), sx * 0.225, 1.06, 0);
-    arm.rotation.z = sx * 0.07;
-  }
-  // total height: top of head 1.645 + 0.105 = 1.75 m
-  figure.position.set(1.35, 0, -0.10); // guest spot, midway between the backdrop (-1.35) and the booth (1.15)
-  figure.rotation.y = 0;              // faces the booth (+z)
-  const fsh = contactShadow(0.7, 0.6, 0, 0, 0.35); fsh.position.set(0, 0.004, 0); figure.add(fsh);
-  scene.add(figure);
-}
-
 // ---------- controls & render-on-demand ----------
 const controls = new THREE.OrbitControls(camera, canvas);
 controls.enableDamping = !reduceMotion;
@@ -967,13 +942,13 @@ controls.autoRotate = false;
 if (isPhone || matchMedia('(pointer: coarse)').matches) { canvas.style.touchAction = 'pan-y'; stage.style.touchAction = 'pan-y'; }
 
 const VIEWS = {
-  full:   { pos: [-8.0, 5.0, -0.7], target: [0.0, 0.9, 0.1] },   // from the left, on the guest side, so the backdrop face, booth screen and table print all show
-  front:  { pos: [-7.2, 1.8, 0.2],  target: [0.2, 0.9, -0.1] },
-  left:   { pos: [-4.6, 2.8, -5.0], target: [0.1, 0.8, -0.1] },
-  right:  { pos: [-4.6, 2.8, 5.2],  target: [0.2, 0.8, -0.1] },
+  full:   { pos: [-3.1, 3.7, 6.4], target: [0.25, 0.8, -0.2] },
+  front:  { pos: [0.2, 1.7, 7.4],  target: [0.2, 0.9, -0.3] },
+  left:   { pos: [-5.2, 2.8, 4.6], target: [0.1, 0.8, -0.3] },
+  right:  { pos: [5.6, 2.8, 4.2],  target: [0.2, 0.8, -0.3] },
   top:    { pos: [0.1, 8.6, 0.6],  target: [0.1, 0, -0.2] },
-  booth:  { pos: [0.30, 1.35, -0.95], target: [1.20, 1.00, 1.15] }, // behind the guests, in front of the backdrop, looking at the booth screen
-  printer:{ pos: [0.55, 1.50, -0.35], target: [0.37, 0.85, 1.15] },
+  booth:  { pos: [0.45, 1.25, 3.05], target: [1.35, 0.82, 0.25] },
+  printer:{ pos: [0.95, 1.45, 1.55], target: [0.37, 0.85, 0.25] },
 };
 function setView(name) {
   const v = VIEWS[name] || VIEWS.full;
@@ -996,7 +971,6 @@ function renderLoop() {
   raf = 0;
   const moving = controls.update();
   if (needsRender || moving) {
-    faceSizeLabels();
     renderer.render(scene, camera);
     needsRender = false;
     frames++;
@@ -1098,14 +1072,13 @@ setView(params.get('view') || 'full');
 
 // show canvas, hide poster once first frame is drawn
 requestAnimationFrame(() => {
-  faceSizeLabels();
   renderer.render(scene, camera);
   stage.classList.add('is-ready');
   window.__simReady = true;
 });
 
 // ---------- layout registry (used by edit mode, which only loads with ?edit=1) ----------
-const LAYOUT_KEY = 'gh3d-layout-v2'; // v2: booth/light/table turned to face the backdrop
+const LAYOUT_KEY = 'gh3d-layout-v1';
 const sloganEl = document.getElementById('sim-slogan');
 const layoutItems = [
   { id: 'booth', label: 'Salsa 1 booth', obj: booth, turn: true },
@@ -1117,7 +1090,6 @@ const layoutItems = [
   { id: 'carpet', label: 'Red carpet', obj: carpetGroup, turn: true },
   { id: 'backdrop', label: 'Backdrop', obj: backdrop, turn: true },
   { id: 'light', label: 'YN360 III light', obj: fl, turn: true },
-  { id: 'figure', label: 'Scale figure (5\'9")', obj: figure, turn: true },
 ];
 layoutItems.forEach((it) => it.obj.traverse((o) => { o.userData.layoutId = it.id; }));
 function sloganState() {
@@ -1166,130 +1138,9 @@ window.__sim = {
 };
 backdrop.userData.standStyle = () => backdrop.getObjectByName('stand-slim').visible ? 'slim' : 'pb';
 
-// ---------- "Show sizes" overlay (public On/Off, default Off) ----------
-// Brand-gold measurement lines + canvas-texture label planes (billboarded to the camera).
-// Rebuilt only when switched on or when the layout changes; drawn in the normal on-demand render.
-const sizesGroup = new THREE.Group();
-sizesGroup.visible = false;
-scene.add(sizesGroup);
-const SIZE_CLEARANCE = 0.3048; // 1 ft clearance added on every side of the outermost objects
-const sizeLineMat = new THREE.MeshBasicMaterial({ color: GOLD, depthTest: false, transparent: true, opacity: 0.95 });
-const sizeLabels = [];
-function ftIn(m) {
-  let inches = Math.round(m / 0.0254);
-  const ft = Math.floor(inches / 12); inches -= ft * 12;
-  return inches ? ft + ' ft ' + inches + ' in' : ft + ' ft';
-}
-function sizeBar(a, b, t = 0.014) {
-  const dir = new THREE.Vector3().subVectors(b, a);
-  const len = dir.length();
-  const m = new THREE.Mesh(new THREE.BoxGeometry(t, t, len), sizeLineMat);
-  m.position.copy(a).add(b).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir.normalize());
-  m.renderOrder = 20;
-  sizesGroup.add(m);
-  return m;
-}
-function sizeTicks(p, axis, len = 0.12) {
-  const d = axis.clone().multiplyScalar(len / 2);
-  sizeBar(p.clone().sub(d), p.clone().add(d), 0.012);
-}
-function sizeLabel(text, pos, h = 0.30) {
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-  const fs = 64;
-  ctx.font = '700 ' + fs + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  const w = Math.ceil(ctx.measureText(text).width) + 48;
-  c.width = w; c.height = fs + 36;
-  const g = c.getContext('2d');
-  g.font = '700 ' + fs + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  g.fillStyle = 'rgba(22,23,28,0.88)';
-  g.beginPath(); g.roundRect ? g.roundRect(2, 2, w - 4, c.height - 4, 18) : g.rect(2, 2, w - 4, c.height - 4); g.fill();
-  g.lineWidth = 4; g.strokeStyle = GOLD; g.stroke();
-  g.fillStyle = '#f4bf68'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, w / 2, c.height / 2 + 2);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(h * w / c.height, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false }));
-  m.position.copy(pos);
-  m.renderOrder = 30;
-  sizesGroup.add(m);
-  sizeLabels.push(m);
-  return m;
-}
-function clearSizes() {
-  sizeLabels.length = 0;
-  while (sizesGroup.children.length) {
-    const o = sizesGroup.children.pop();
-    if (o.geometry) o.geometry.dispose();
-    if (o.material && o.material.map) o.material.map.dispose();
-    if (o.material && o.material !== sizeLineMat) o.material.dispose();
-  }
-}
-// world-space axis-aligned bounds of an object's visible meshes (contact shadows skipped)
-function worldBounds(obj, box) {
-  obj.updateWorldMatrix(true, true);
-  const v = new THREE.Vector3();
-  obj.traverse((o) => {
-    if (!o.isMesh || o.userData.shadow) return;
-    let vis = o.visible; for (let p = o.parent; p && vis; p = p.parent) vis = p.visible;
-    if (!vis) return;
-    const pos = o.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-      box.min.min(v); box.max.max(v);
-    }
-  });
-  return box;
-}
-const emptyBox = () => ({ min: new THREE.Vector3(Infinity, Infinity, Infinity), max: new THREE.Vector3(-Infinity, -Infinity, -Infinity) });
-function buildSizes() {
-  clearSizes();
-  const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  // backdrop: 8 ft wide x 8 ft tall, measured on the guest-facing (+z) side
-  const bb = worldBounds(backdropPanel, emptyBox()); // the 8 x 8 ft fabric panel (stand feet excluded)
-  const bz = bb.max.z + 0.06;
-  const topY = bb.max.y + 0.22;
-  sizeBar(V(bb.min.x, topY, bz), V(bb.max.x, topY, bz));
-  sizeTicks(V(bb.min.x, topY, bz), V(0, 1, 0)); sizeTicks(V(bb.max.x, topY, bz), V(0, 1, 0));
-  sizeLabel('Backdrop ' + ftIn(bb.max.x - bb.min.x) + ' wide', V((bb.min.x + bb.max.x) / 2, topY + 0.24, bz), 0.26);
-  const hx = bb.min.x - 0.22;
-  sizeBar(V(hx, bb.min.y, bz), V(hx, bb.max.y, bz));
-  sizeTicks(V(hx, bb.min.y, bz), V(1, 0, 0)); sizeTicks(V(hx, bb.max.y, bz), V(1, 0, 0));
-  sizeLabel(ftIn(bb.max.y - bb.min.y) + ' tall', V(hx - 0.55, (bb.min.y + bb.max.y) / 2, bz), 0.24);
-  // booth height
-  const kb = worldBounds(booth, emptyBox());
-  const kx = kb.max.x + 0.18, kz = (kb.min.z + kb.max.z) / 2;
-  sizeBar(V(kx, 0, kz), V(kx, kb.max.y, kz));
-  sizeTicks(V(kx, 0, kz), V(1, 0, 0)); sizeTicks(V(kx, kb.max.y, kz), V(1, 0, 0));
-  sizeLabel('Booth ' + ftIn(kb.max.y) + ' tall', V(kx + 0.62, kb.max.y * 0.55, kz), 0.24);
-  // floor space: outermost objects (the scale figure is a reference, not equipment) + 1 ft clearance each side
-  const fb = emptyBox();
-  [backdrop, booth, tableGroup, fl, carpetGroup, ...stanchions].forEach((o) => { if (o.visible) worldBounds(o, fb); });
-  const c = SIZE_CLEARANCE;
-  const x0 = fb.min.x - c, x1 = fb.max.x + c, z0 = fb.min.z - c, z1 = fb.max.z + c;
-  const y = 0.012, dash = 0.22, gap = 0.13;
-  const dashed = (a, b) => {
-    const len = a.distanceTo(b), d = b.clone().sub(a).normalize();
-    for (let s = 0; s < len; s += dash + gap) sizeBar(a.clone().addScaledVector(d, s), a.clone().addScaledVector(d, Math.min(len, s + dash)), 0.018);
-  };
-  dashed(V(x0, y, z0), V(x1, y, z0)); dashed(V(x1, y, z0), V(x1, y, z1));
-  dashed(V(x1, y, z1), V(x0, y, z1)); dashed(V(x0, y, z1), V(x0, y, z0));
-  // dimension lines with end ticks just outside two edges
-  sizeBar(V(x0, y, z1 + 0.18), V(x1, y, z1 + 0.18)); sizeTicks(V(x0, y, z1 + 0.18), V(0, 0, 1)); sizeTicks(V(x1, y, z1 + 0.18), V(0, 0, 1));
-  sizeBar(V(x1 + 0.18, y, z0), V(x1 + 0.18, y, z1)); sizeTicks(V(x1 + 0.18, y, z0), V(1, 0, 0)); sizeTicks(V(x1 + 0.18, y, z1), V(1, 0, 0));
-  sizeLabel('Floor space ' + ftIn(x1 - x0) + ' \u00d7 ' + ftIn(z1 - z0), V(x0 + 1.9, 0.75, z1 - 1.3), 0.24); // on the near (camera) side so it stays in frame on phones
-  window.__simSizes = { floor: [ftIn(x1 - x0), ftIn(z1 - z0)], bounds: [fb.min.toArray(), fb.max.toArray()], rect: [x0, x1, z0, z1], booth: ftIn(kb.max.y), backdrop: [ftIn(bb.max.x - bb.min.x), ftIn(bb.max.y - bb.min.y)] };
-}
-sizesReady = true;
-function faceSizeLabels() {
-  if (!sizesGroup.visible) return;
-  sizeLabels.forEach((m) => m.quaternion.copy(camera.quaternion));
-}
-
 // edit mode: load the editing tools only when the URL has ?edit=1
 if (params.get('edit') === '1') {
-  import('/3d-simulation/edit.js?v=3').then((m) => m.initEdit(window.__sim)).catch((e) => console.error('edit mode failed', e));
+  import('/3d-simulation/edit.js?v=2').then((m) => m.initEdit(window.__sim)).catch((e) => console.error('edit mode failed', e));
 }
 
 // ---------- red carpet on/off (public control, visibility only, one render) ----------
@@ -1306,29 +1157,4 @@ if (params.get('edit') === '1') {
   };
   btns.forEach((b) => b.addEventListener('click', () => setCarpet(b.dataset.carpet === 'on')));
   window.__sim.setCarpet = setCarpet;
-
-// ---------- show sizes on/off (public control, default Off) ----------
-{
-  const btns = Array.from(document.querySelectorAll('#sizes-swatches [data-sizes]'));
-  const setSizes = (on) => {
-    if (on) buildSizes();
-    sizesGroup.visible = on;
-    if (on && (camera.aspect || 1) < 1) { // portrait phones: Full setup, pulled back so every label fits
-      setView('full');
-      const t = controls.target, d = camera.position.clone().sub(t);
-      camera.position.copy(t).add(d.multiplyScalar(1.4));
-      controls.update();
-    }
-    btns.forEach((b) => {
-      const active = (b.dataset.sizes === 'on') === on;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-    requestRender();
-  };
-  btns.forEach((b) => b.addEventListener('click', () => setSizes(b.dataset.sizes === 'on')));
-  window.__sim.setSizes = setSizes;
-  window.__sim.sizesGroup = sizesGroup;
-  window.__sim.buildSizes = buildSizes;
-}
 }
