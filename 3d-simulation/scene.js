@@ -381,7 +381,7 @@ const TABLE = { x: -1.25, z: -0.15, w: 1.2, d: 0.6, h: 0.76 }; // layout v3: whe
   const hatBandGold = new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.35, metalness: 0.6 });
   const V2 = (r, y) => new THREE.Vector2(r, y);
   // black satin top hat: tall cylindrical crown, slightly curled brim, gold band
-  const tophat = new THREE.Group();
+  var tophat = new THREE.Group();
   {
     const prof = [
       V2(0.0, 0.003), V2(0.140, 0.003), V2(0.148, 0.010), V2(0.144, 0.016),   // slightly curled brim
@@ -1740,6 +1740,8 @@ canvas.addEventListener('pointermove', (e) => {
 }, { passive: true });
 canvas.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); gesture = null; }, true);
 let ignoreTapUntil = 0;
+let hatTapHandled = false;
+canvas.addEventListener('pointerdown', () => { hatTapHandled = false; }, true);   // fresh press: clear a flag left by a prop tap that never reached the bubble handler
 canvas.addEventListener('pointerup', (e) => {
   pointers.delete(e.pointerId);
   if (performance.now() < ignoreTapUntil) { pointers.delete(e.pointerId); gesture = null; return; }
@@ -1749,6 +1751,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (!gst || gst.moved || gst.multi) return;
   if (performance.now() - gst.t > 700) return; // long press is not a tap
   if (inspectOpen) return;
+  if (hatTapHandled) { hatTapHandled = false; return; }   // this tap toggled a prop on the table / figure
   if (hitStrip(e)) { openInspect(); return; }
   if (!hitScreen(e)) {
     if (seqCanResetByTap()) resetSequence(); // tap elsewhere after the print is out resets
@@ -1782,6 +1785,7 @@ const FRAMES = [0, 1, 2].map((i) => ({ x: 92, y: 405 + i * 374, w: 416, h: 340 }
 const SHOT_W = 400, SHOT_H = 300;
 const shotRT = new THREE.WebGLRenderTarget(SHOT_W, SHOT_H);
 shotRT.texture.colorSpace = THREE.SRGBColorSpace;
+const SHOT_LOOK_Y = 1.49;   // raised from 1.40 so a top hat worn by the guest stays fully inside the strip photos (backdrop still fills the frame)
 const shotCam = new THREE.PerspectiveCamera(40, SHOT_W / SHOT_H, 0.05, 40);
 const shotBuf = new Uint8Array(SHOT_W * SHOT_H * 4);
 const shotCanvas = document.createElement('canvas'); shotCanvas.width = SHOT_W; shotCanvas.height = SHOT_H;
@@ -1815,7 +1819,7 @@ function captureBoothShots() {
     variants.forEach((v) => {
       shotCam.fov = v.fov; shotCam.aspect = SHOT_W / SHOT_H; shotCam.updateProjectionMatrix();
       shotCam.position.copy(lens).add(new THREE.Vector3(v.dx, v.dy, 0));
-      const tgt = figure.position.clone().add(new THREE.Vector3(v.look, 1.40, 0));
+      const tgt = figure.position.clone().add(new THREE.Vector3(v.look, SHOT_LOOK_Y, 0));
       // keep looking along the booth's facing direction but centred on the guest figure
       shotCam.lookAt(tgt.x, tgt.y, tgt.z);
       shotCam.updateMatrixWorld();
@@ -2065,4 +2069,214 @@ if (params.get('edit') === '1') {
   window.__sim.sizesGroup = sizesGroup;
   window.__sim.buildSizes = buildSizes;
 }
+}
+
+// ---------- hat toggle: tap the top hat on the props table -> it goes onto the figure's head; tap it there -> back on the table ----------
+// No grab/held step. The hat is re-parented (table <-> figure) keeping its world transform, then animated along a small arc.
+{
+  const HAT_TABLE_POS = tophat.position.clone();
+  const HAT_TABLE_QUAT = tophat.quaternion.clone();
+  const HAT_HEAD_Y = 1.69;            // figure head top is 1.75 m; brim rests just below the crown so the hat sits naturally
+  let hatOnHead = false, hatAnim = 0;
+  const _hv = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hs = new THREE.Vector3(), _hm = new THREE.Matrix4();
+  tophat.traverse((o) => { o.userData.layoutId = 'tophat'; });
+  function hatReparent(parent) {
+    tophat.updateWorldMatrix(true, false);
+    _hm.copy(tophat.matrixWorld);
+    parent.add(tophat);
+    parent.updateWorldMatrix(true, false);
+    _hm.premultiply(new THREE.Matrix4().copy(parent.matrixWorld).invert());
+    _hm.decompose(tophat.position, tophat.quaternion, tophat.scale);
+  }
+  function hatTargetWorld(onHead) {
+    const m = new THREE.Matrix4();
+    if (onHead) {
+      figure.updateWorldMatrix(true, false);
+      m.compose(new THREE.Vector3(0, HAT_HEAD_Y, 0), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)).premultiply(figure.matrixWorld);
+    } else {
+      tableGroup.updateWorldMatrix(true, false);
+      m.compose(HAT_TABLE_POS, HAT_TABLE_QUAT, new THREE.Vector3(1, 1, 1)).premultiply(tableGroup.matrixWorld);
+    }
+    return m;
+  }
+  function setHat(onHead, animate = true) {
+    if (hatAnim) { cancelAnimationFrame(hatAnim); hatAnim = 0; }
+    hatOnHead = onHead;
+    scene.updateMatrixWorld(true);
+    tophat.updateWorldMatrix(true, false);
+    const from = tophat.matrixWorld.clone();
+    const to = hatTargetWorld(onHead);
+    const parent = onHead ? figure : tableGroup;
+    const finish = () => {
+      hatAnim = 0;
+      parent.add(tophat);
+      if (onHead) { tophat.position.set(0, HAT_HEAD_Y, 0); tophat.quaternion.identity(); }
+      else { tophat.position.copy(HAT_TABLE_POS); tophat.quaternion.copy(HAT_TABLE_QUAT); }
+      tophat.scale.set(1, 1, 1);
+      requestRender();
+    };
+    if (!animate || reduceMotion) { finish(); say(onHead ? 'Hat placed on the guest.' : 'Hat put back on the table.'); return; }
+    // animate in scene space
+    scene.add(tophat);
+    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
+    from.decompose(p0, q0, _hs); to.decompose(p1, q1, _hs);
+    const lift = Math.max(p0.y, p1.y) + 0.45;
+    const t0 = performance.now(), dur = 850;
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      _hv.lerpVectors(p0, p1, e);
+      _hv.y = (1 - e) * (1 - e) * p0.y + 2 * (1 - e) * e * lift + e * e * p1.y;   // arc over the top
+      _hq.slerpQuaternions(q0, q1, e);
+      tophat.position.copy(_hv); tophat.quaternion.copy(_hq);
+      requestRender();
+      if (t < 1) hatAnim = requestAnimationFrame(step); else finish();
+    };
+    hatAnim = requestAnimationFrame(step);
+    say(onHead ? 'Hat placed on the guest.' : 'Hat put back on the table.');
+  }
+  const _hbp = new THREE.Vector3();
+  function hitHat(e) {
+    const r = canvas.getBoundingClientRect();
+    camera.updateMatrixWorld(true);
+    tophat.updateWorldMatrix(true, true);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) {
+      _hbp.set(sx * 0.148, sy * 0.164, sz * 0.148).applyMatrix4(tophat.matrixWorld).project(camera);
+      if (_hbp.z > 1) return false;
+      const px = r.left + (_hbp.x + 1) / 2 * r.width, py = r.top + (1 - _hbp.y) / 2 * r.height;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = Math.max((x1 - x0) / 2, 24) + 4, hh = Math.max((y1 - y0) / 2, 24) + 4;
+    if (!(Math.abs(e.clientX - cx) <= hw && Math.abs(e.clientY - cy) <= hh)) return Infinity;
+    return Math.hypot(e.clientX - cx, e.clientY - cy) / Math.hypot(hw, hh);   // normalised distance, so overlapping props pick the nearer one
+  }
+  window.__propHitHat = hitHat;
+  // capture phase, so it runs before the booth/strip tap handler; a tap on the hat toggles it and is not passed on
+  canvas.addEventListener('pointerup', (e) => {
+    if (EDIT_MODE || inspectOpen || performance.now() < ignoreTapUntil) return;
+    const gst = gesture;
+    if (pointers.size > 1 || !gst || gst.moved || gst.multi) return;   // capture phase: this pointer is still listed
+    if (performance.now() - gst.t > 700) return;
+    if (strip.visible && hitStrip(e)) return;          // the printed strip keeps priority
+    const dh = hitHat(e);
+    if (dh === Infinity) return;
+    if (window.__propHitGlasses && window.__propHitGlasses(e) < dh) return;   // tap is closer to the glasses
+    hatTapHandled = true;   // let the event continue so OrbitControls and the tap tracker see the release
+    setHat(!hatOnHead);
+  }, true);
+  // expose for tests
+  window.__simHat = { setHat, state: () => ({ hatOnHead, animating: !!hatAnim, parent: tophat.parent === figure ? 'figure' : tophat.parent === tableGroup ? 'table' : 'scene' }), hat: tophat };
+}
+
+// ---------- novelty party glasses: second prop on the Grab a Prop table ----------
+// Charcoal/black frame with gold (#e8a33d) accents. Tap once: onto the figure's face at eye level. Tap again: back to its table spot.
+// Built like the hat toggle and independent of it, so both props can be worn at the same time.
+var glasses = new THREE.Group();
+{
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#14151a', roughness: 0.38, metalness: 0.25 });
+  const goldAcc = new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.32, metalness: 0.8 });
+  const lensMat = new THREE.MeshStandardMaterial({ color: '#2a2c33', roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.55 });
+  // local frame: lenses in the XY plane, facing +z (the figure faces +z)
+  for (const sx of [-1, 1]) {
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0055, 8, 24), frameMat);
+    rim.position.set(sx * 0.044, 0, 0); glasses.add(rim);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.033, 24), lensMat);
+    lens.position.set(sx * 0.044, 0, 0); glasses.add(lens);
+    const star = new THREE.Mesh(new THREE.TorusGeometry(0.009, 0.0028, 6, 5), goldAcc);   // small gold ring accent at the outer corner
+    star.position.set(sx * 0.083, 0.02, 0.004); glasses.add(star);
+    // temple arm going back (-z), with a gold tip
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.005, 0.12), frameMat);
+    arm.position.set(sx * 0.081, 0.012, -0.062); glasses.add(arm);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.022), goldAcc);
+    tip.position.set(sx * 0.081, 0.012, -0.128); glasses.add(tip);
+  }
+  const bridge = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.004, 6, 12, Math.PI), goldAcc);
+  bridge.position.set(0, 0.004, 0); glasses.add(bridge);
+  // lying flat on the table, lenses facing up, between the printer and the hat
+  glasses.rotation.x = -Math.PI / 2;
+  glasses.position.set(-0.04, TABLE.h + 0.007, 0.17);
+  tableGroup.add(glasses);
+}
+{
+  const G_TABLE_POS = glasses.position.clone();
+  const G_TABLE_QUAT = glasses.quaternion.clone();
+  const G_FACE = new THREE.Vector3(0, 1.655, 0.118);   // eye level on the figure's head (head centre 1.645, radius 0.105), just in front of the face
+  let glassesOnFace = false, gAnim = 0;
+  const _gv = new THREE.Vector3(), _gq = new THREE.Quaternion(), _gs = new THREE.Vector3();
+  glasses.traverse((o) => { o.userData.layoutId = 'glasses'; });
+  function gTargetWorld(onFace) {
+    const m = new THREE.Matrix4();
+    if (onFace) {
+      figure.updateWorldMatrix(true, false);
+      m.compose(G_FACE, new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)).premultiply(figure.matrixWorld);
+    } else {
+      tableGroup.updateWorldMatrix(true, false);
+      m.compose(G_TABLE_POS, G_TABLE_QUAT, new THREE.Vector3(1, 1, 1)).premultiply(tableGroup.matrixWorld);
+    }
+    return m;
+  }
+  function setGlasses(onFace, animate = true) {
+    if (gAnim) { cancelAnimationFrame(gAnim); gAnim = 0; }
+    glassesOnFace = onFace;
+    scene.updateMatrixWorld(true);
+    glasses.updateWorldMatrix(true, false);
+    const from = glasses.matrixWorld.clone();
+    const to = gTargetWorld(onFace);
+    const parent = onFace ? figure : tableGroup;
+    const finish = () => {
+      gAnim = 0;
+      parent.add(glasses);
+      if (onFace) { glasses.position.copy(G_FACE); glasses.quaternion.identity(); }
+      else { glasses.position.copy(G_TABLE_POS); glasses.quaternion.copy(G_TABLE_QUAT); }
+      glasses.scale.set(1, 1, 1);
+      requestRender();
+    };
+    say(onFace ? 'Glasses placed on the guest.' : 'Glasses put back on the table.');
+    if (!animate || reduceMotion) { finish(); return; }
+    scene.add(glasses);
+    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
+    from.decompose(p0, q0, _gs); to.decompose(p1, q1, _gs);
+    const lift = Math.max(p0.y, p1.y) + 0.35;
+    const t0 = performance.now(), dur = 850;
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      _gv.lerpVectors(p0, p1, e);
+      _gv.y = (1 - e) * (1 - e) * p0.y + 2 * (1 - e) * e * lift + e * e * p1.y;
+      _gq.slerpQuaternions(q0, q1, e);
+      glasses.position.copy(_gv); glasses.quaternion.copy(_gq);
+      requestRender();
+      if (t < 1) gAnim = requestAnimationFrame(step); else finish();
+    };
+    gAnim = requestAnimationFrame(step);
+  }
+  const _gbp = new THREE.Vector3();
+  function hitGlasses(e) {
+    const r = canvas.getBoundingClientRect();
+    camera.updateMatrixWorld(true);
+    glasses.updateWorldMatrix(true, true);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      _gbp.set(sx * 0.09, sy * 0.045, sz * 0.14).applyMatrix4(glasses.matrixWorld).project(camera);
+      if (_gbp.z > 1) return false;
+      const px = r.left + (_gbp.x + 1) / 2 * r.width, py = r.top + (1 - _gbp.y) / 2 * r.height;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = Math.max((x1 - x0) / 2, 24) + 4, hh = Math.max((y1 - y0) / 2, 24) + 4;
+    if (!(Math.abs(e.clientX - cx) <= hw && Math.abs(e.clientY - cy) <= hh)) return Infinity;
+    return Math.hypot(e.clientX - cx, e.clientY - cy) / Math.hypot(hw, hh);
+  }
+  window.__propHitGlasses = hitGlasses;
+  canvas.addEventListener('pointerup', (e) => {
+    if (EDIT_MODE || inspectOpen || hatTapHandled || performance.now() < ignoreTapUntil) return;
+    const gst = gesture;
+    if (pointers.size > 1 || !gst || gst.moved || gst.multi) return;
+    if (performance.now() - gst.t > 700) return;
+    if (strip.visible && hitStrip(e)) return;
+    const dg = hitGlasses(e);
+    if (dg === Infinity) return;
+    if (window.__propHitHat && window.__propHitHat(e) < dg) return;   // tap is closer to the hat
+    hatTapHandled = true;   // same flag: the booth/strip tap handler skips this tap
+    setGlasses(!glassesOnFace);
+  }, true);
+  window.__simGlasses = { setGlasses, state: () => ({ glassesOnFace, animating: !!gAnim, parent: glasses.parent === figure ? 'figure' : glasses.parent === tableGroup ? 'table' : 'scene' }), glasses };
 }
