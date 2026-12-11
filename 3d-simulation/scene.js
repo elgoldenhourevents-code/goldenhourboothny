@@ -278,7 +278,7 @@ let backdropPanel;
     requestRender();
   }
   backdrop.userData.setStandStyle = setStandStyle;
-  backdrop.position.set(1.35, 0, -1.35); // centred left-to-right on the Salsa 1 (x 1.35)
+  backdrop.position.set(0.45, 0, -1.30); // layout v3 (Booth Blvd arrangement): centred on the booth axis, 2.35 m behind the booth
   scene.add(backdrop);
   const bdShadow = contactShadow(3.0, 1.0, -0.75, -1.25, 0.35);
   bdShadow.position.set(0, 0.004, 0.10);
@@ -287,7 +287,7 @@ let backdropPanel;
 
 // ---------- black skirted prop table with DNP DS620A printer ----------
 const tableGroup = new THREE.Group();
-const TABLE = { x: 0.37, z: 1.15, w: 1.2, d: 0.6, h: 0.76 }; // beside the booth; turned so its print faces the backdrop // snug against the Salsa 1 base plate (was x: -1.35)
+const TABLE = { x: -1.25, z: -0.15, w: 1.2, d: 0.6, h: 0.76 }; // layout v3: where Booth Blvd's prop table stands, inside the left rope; turned so its print faces the backdrop (was beside the booth at x 0.37, z 1.15)
 {
   const t = tableGroup;
   // PB Backdrops "Grab a Prop / Strike a Pose" spandex table cover, ALL-BLACK version with white lettering:
@@ -860,7 +860,7 @@ const SALSA = {};
   booth.userData.boothStyle = () => boothStyle;
   Object.assign(SALSA, { classicHead, newHead, head, ring, ringDiffuser, bezelGlow, ctaClassic, base, ledSide });
 
-  booth.position.set(1.35, 0, 1.15);
+  booth.position.set(0.45, 0, 1.05); // layout v3: booth at (0.45, 1.05), screen toward the backdrop (was 1.35, 1.15)
   booth.rotation.y = Math.PI; // screen faces the backdrop; guests stand in the gap (about 2.5 m centre-to-centre, ~7 ft)
   scene.add(booth);
   const boothShadow = contactShadow(0.9, 1.1, 1.35, 0.3, 0.45);
@@ -872,7 +872,7 @@ const SALSA = {};
 // ---------- Yongnuo YN360 III LED light wand on a light stand (replaces the umbrella flash) ----------
 // Placement from Lester's silver-sparkle event photo: the wand stands upright on its tripod just left of
 // the Salsa 1 booth (guest view), in front of the backdrop, with its LED face toward the posing area.
-const LIGHT = { x: -0.30, z: 0.55 }; // just left of the booth, on the booth side of the guest area
+const LIGHT = { x: 1.10, z: 0.90 }; // layout v3: tripod light 0.65 m to the right of the booth axis and 0.15 m in front of it, facing the guests (was just left of the booth)
 // YN360 III specs: 583 x 48 x 24 mm (23.0 x 1.9 x 0.9 in), 805 g / 1.77 lb; LED panel about 40 cm long
 // on the front face; handle/controls at the lower end; 1/4"-20 mount. Same spot as the old flash.
 const fl = new THREE.Group();
@@ -932,7 +932,7 @@ const fl = new THREE.Group();
   const bracket = new THREE.Group();
   bracket.position.set(0, 1.64, 0);
   const mountPos = new THREE.Vector3(LIGHT.x, 1.64 + L / 2, LIGHT.z);
-  const aimAt = new THREE.Vector3(1.25, 1.0, -0.1); // guest area between the Salsa 1 and the backdrop
+  const aimAt = new THREE.Vector3(0.45, 1.0, -0.125); // guest area between the Salsa 1 and the backdrop
   const dir = aimAt.clone().sub(mountPos).normalize();
   bracket.rotation.order = 'YXZ';
   bracket.rotation.y = Math.atan2(dir.x, dir.z); // turn the LED face toward the posing area
@@ -951,14 +951,14 @@ const fl = new THREE.Group();
 }
 
 // ---------- stanchions + swagged velvet ropes ----------
-// 4 posts: front-left pair roping off the left, back-right pair roping behind the booth.
-// The opening between the two pairs is the guest entry; the red carpet runs through it.
+// layout v3 (Booth Blvd arrangement): 4 posts in two parallel rope lines, 3.5 m apart, running from the backdrop toward the booth
+// (x -1.95 and x 1.55, z -0.85 to 0.8). The booth, backdrop, table and light sit inside / around that corridor; the red carpet runs along it.
 // Each post is its own group so it can be moved individually; the ropes are rebuilt to follow.
 const POSTS = [
-  { x: -2.30, z: 1.05 },  // 0 left
-  { x: -0.88, z: 1.94 },  // 1 front-left (rope to post 0 about 5.5 ft)
-  { x: -1.05, z: -1.10 }, // 2 left of the backdrop, on the guest side
-  { x:  0.31, z: -0.12 }, // 3 left edge of the guest area (rope to post 2 about 5.5 ft)
+  { x: -1.95, z:  0.80 }, // 0 left rope, booth end
+  { x: -1.95, z: -0.85 }, // 1 left rope, backdrop end (rope to post 0, 1.65 m)
+  { x:  1.55, z: -0.85 }, // 2 right rope, backdrop end
+  { x:  1.55, z:  0.80 }, // 3 right rope, booth end (rope to post 2, 1.65 m)
 ];
 const stanchions = [];
 const ropes = [];
@@ -1003,8 +1003,8 @@ updateRopes();
 // ---------- red carpet runner: from entry gap to the front of the booth ----------
 const carpetGroup = new THREE.Group();
 {
-  const start = new THREE.Vector3(-0.55, 0, 2.85);  // at the entry gap, front edge of floor
-  const end = new THREE.Vector3(-0.50, 0, -0.70);   // into the guest area beside the backdrop
+  const start = new THREE.Vector3(-0.25, 0, 2.90);  // layout v3: aisle along the corridor, left of the booth, front edge of floor
+  const end = new THREE.Vector3(-0.25, 0, -0.70);   // into the guest area in front of the backdrop
   const dir = new THREE.Vector3().subVectors(end, start);
   const len = dir.length();
   const ang = Math.atan2(dir.x, dir.z);
@@ -1056,7 +1056,7 @@ const figure = new THREE.Group();
     arm.rotation.z = sx * 0.07;
   }
   // total height: top of head 1.645 + 0.105 = 1.75 m
-  figure.position.set(1.35, 0, -0.10); // guest spot, midway between the backdrop (-1.35) and the booth (1.15)
+  figure.position.set(0.45, 0, -0.125); // guest spot, on the booth axis midway between the backdrop (-1.30) and the booth (1.05)
   figure.rotation.y = 0;              // faces the booth (+z)
   const fsh = contactShadow(0.7, 0.6, 0, 0, 0.35); fsh.position.set(0, 0.004, 0); figure.add(fsh);
   scene.add(figure);
@@ -1079,12 +1079,12 @@ if (isPhone || matchMedia('(pointer: coarse)').matches) { canvas.style.touchActi
 
 const VIEWS = {
   full:   { pos: [-8.0, 5.0, -0.7], target: [0.0, 0.9, 0.1] },   // from the left, on the guest side, so the backdrop face, booth screen and table print all show
-  front:  { pos: [-7.2, 1.8, 0.2],  target: [0.2, 0.9, -0.1] },
-  left:   { pos: [-4.6, 2.8, -5.0], target: [0.1, 0.8, -0.1] },
-  right:  { pos: [-4.6, 2.8, 5.2],  target: [0.2, 0.8, -0.1] },
-  top:    { pos: [0.1, 8.6, 0.6],  target: [0.1, 0, -0.2] },
-  booth:  { pos: [0.30, 1.35, -0.95], target: [1.20, 1.00, 1.15] }, // behind the guests, in front of the backdrop, looking at the booth screen
-  printer:{ pos: [0.55, 1.50, -0.35], target: [0.37, 0.85, 1.15] },
+  front:  { pos: [-7.2, 1.8, 0.2],  target: [-0.15, 0.9, 0.0] },
+  left:   { pos: [-4.4, 3.2, -4.6], target: [-0.15, 1.0, 0.0] },
+  right:  { pos: [-4.4, 3.2, 3.5],  target: [-0.15, 1.05, 0.0] },   // same angle as Booth Blvd's full-setup camera (from behind the booth, left)
+  top:    { pos: [-0.15, 8.6, 0.35], target: [-0.15, 0, 0.05] },
+  booth:  { pos: [-0.45, 1.35, -0.95], target: [0.30, 1.00, 1.05] }, // behind the guests, in front of the backdrop, looking at the booth screen
+  printer:{ pos: [-0.55, 1.45, -1.05], target: [-1.30, 0.85, -0.15] }, // the table's printer slot faces the backdrop side
 };
 function setView(name) {
   const aspect0 = camera.aspect || 1;
@@ -1217,7 +1217,7 @@ requestAnimationFrame(() => {
 });
 
 // ---------- layout registry (used by edit mode, which only loads with ?edit=1) ----------
-const LAYOUT_KEY = 'gh3d-layout-v2'; // v2: booth/light/table turned to face the backdrop
+const LAYOUT_KEY = 'gh3d-layout-v3'; // v3: Booth Blvd arrangement (v2 saved layouts are ignored)
 const sloganEl = document.getElementById('sim-slogan');
 const layoutItems = [
   { id: 'booth', label: 'Salsa 1 booth', obj: booth, turn: true },
@@ -1408,8 +1408,8 @@ const isCoarse = matchMedia('(pointer: coarse)').matches;
 
 // ---------- corner start view: behind + beside + slightly above the booth, screen facing the visitor ----------
 // (VIEWS.full is replaced here so Reset and "Full setup" return to the same corner view)
-VIEWS.full = { pos: [0.7, 2.3, -1.25], target: [1.2, 1.0, 0.9] }; // corner start view: from behind the guests, left of the booth, screen about 15 deg off head-on, figure and guest area beside it
-VIEWS.fullPortrait = { pos: [0.7, 2.3, -1.25], target: [1.35, 1.0, 0.9] }; // portrait phones: booth screen centred and readable, figure at the left
+VIEWS.full = { pos: [-0.25, 2.3, -1.15], target: [0.3, 1.0, 0.85] }; // corner start view: from behind the guests, left of the booth, screen about 15 deg off head-on, figure and guest area beside it
+VIEWS.fullPortrait = { pos: [-0.15, 2.3, -1.15], target: [0.45, 1.0, 0.85] }; // portrait phones: booth screen centred and readable, figure at the left
 setView(params.get('view') || 'full');
 
 // ---------- functional lights: booth ring light + YN360 III wand ----------
