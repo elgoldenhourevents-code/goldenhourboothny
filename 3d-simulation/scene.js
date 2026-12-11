@@ -482,6 +482,7 @@ const PRINT = {};
   // (no separate catcher tray: only the printed strip itself comes out of the slot)
 
   printer.position.set(0.26, TABLE.h, -0.02);
+  printer.rotation.y = Math.PI; // turn the printer so its front (paper door + print slot) faces the visitors, same way as the Grab a Prop panel (was facing the backdrop)
   tableGroup.add(printer);
 }
 
