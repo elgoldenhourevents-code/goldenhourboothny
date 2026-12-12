@@ -105,3 +105,149 @@ body:has(.hero-cta) .cookie-banner.show{transform:none}
 .trust .trust-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:800px;margin-inline:auto}
 @media(max-width:760px){.trust .trust-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.trust .trust-grid span{font-size:.85rem}}
 @media(max-width:420px){.trust .trust-grid{grid-template-columns:1fr;gap:.8rem}}
+
+/* LED-sign header: preview only (Sidekick, Dec 11 2026).
+   Ready to append to the END of /workspace/gh-site/styles.css.
+   Targets in the header (.nav):
+     logo  : .nav .brand img (seal) + .nav .brand .brand-name (wordmark)
+     phone : .nav .nav-call (pill button, shown <=900px and 901-1000px)
+             .nav .nav-links a.nav-phone (desktop phone number, shown >=901px)
+     3D    : .nav .nav-links a.nav-3d (desktop button; on phones it lives in the closed menu)
+   Colors: brand gold #e8a33d, light gold #f4bf68 only.
+   Timing: glow breathes on a 3s cycle; light sweep runs on a 6s cycle.
+   Offsets so they don't pulse in lockstep: logo 0s, phone +0.5s, 3D button +1s. */
+
+/* ---------- logo wordmark ---------- */
+.nav .brand .brand-name{
+  background-image:linear-gradient(105deg,#e8a33d 0%,#e8a33d 38%,#f4bf68 46%,#ffe0a3 50%,#f4bf68 54%,#e8a33d 62%,#e8a33d 100%);
+  background-size:260% 100%;
+  background-repeat:no-repeat;
+  background-position:100% 0;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+  animation:led-sweep 6s ease-in-out infinite, led-glow 3s ease-in-out infinite;
+}
+/* inner "Hour" span inherits the clipped gradient instead of painting solid gold */
+.nav .brand .brand-name span{color:inherit;-webkit-text-fill-color:inherit}
+
+/* ---------- seal (keeps the existing gentle sway) ---------- */
+.nav .brand img{animation:al-sway 5s ease-in-out infinite, led-seal-glow 3s ease-in-out infinite}
+
+/* ---------- phone: mobile/tablet pill button ---------- */
+.nav .nav-call{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  animation:led-call-glow 3s ease-in-out .5s infinite;
+}
+.nav .nav-call::after{
+  content:"";
+  position:absolute;inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:1;
+  background:linear-gradient(105deg,transparent 38%,rgba(244,191,104,.38) 50%,transparent 62%);
+  background-repeat:no-repeat;
+  background-size:220% 100%;
+  background-position:130% 0;
+  animation:led-sweep-bg 6s ease-in-out .5s infinite;
+}
+
+/* ---------- phone: desktop number in the nav links ---------- */
+.nav .nav-links a.nav-phone{position:relative}
+.nav .nav-links a.nav-phone .np-num{
+  /* site sets .np-num color with !important (#ffd98a), so the fill override needs !important too */
+  background-image:linear-gradient(105deg,#ffd98a 0%,#ffd98a 40%,#fff3d6 50%,#ffd98a 60%,#ffd98a 100%);
+  background-size:260% 100%;
+  background-repeat:no-repeat;
+  background-position:100% 0;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent!important;
+  animation:led-sweep 6s ease-in-out .5s infinite, led-phone-glow 3s ease-in-out .5s infinite;
+}
+.nav .nav-links a.nav-phone .np-note{animation:led-note-glow 3s ease-in-out .5s infinite}
+
+/* ---------- 3D Simulation button (gold fill, dark text) ---------- */
+.nav .nav-links a.nav-3d{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  animation:led-3d-glow 3s ease-in-out 1s infinite;
+}
+.nav .nav-links a.nav-3d::after{
+  content:"";
+  position:absolute;inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:1;
+  background:linear-gradient(105deg,transparent 36%,rgba(244,191,104,.0) 42%,rgba(255,244,220,.55) 50%,rgba(244,191,104,0) 58%,transparent 64%);
+  background-repeat:no-repeat;
+  background-size:220% 100%;
+  background-position:130% 0;
+  animation:led-sweep-bg 6s ease-in-out 1s infinite;
+}
+
+/* ---------- keyframes ---------- */
+/* light sweep: soft band travels left to right, ~1.9s of travel, then rests */
+@keyframes led-sweep{
+  0%,8%{background-position:100% 0}
+  40%{background-position:0% 0}
+  100%{background-position:0% 0}
+}
+@keyframes led-sweep-bg{
+  0%,8%{background-position:130% 0}
+  40%{background-position:-30% 0}
+  100%{background-position:-30% 0}
+}
+/* slow breathing glow, no flicker */
+@keyframes led-glow{
+  0%,100%{filter:drop-shadow(0 0 1px rgba(232,163,61,.35)) drop-shadow(0 0 4px rgba(232,163,61,.18))}
+  50%{filter:drop-shadow(0 0 2px rgba(244,191,104,.9)) drop-shadow(0 0 8px rgba(232,163,61,.65)) drop-shadow(0 0 16px rgba(232,163,61,.38))}
+}
+@keyframes led-seal-glow{
+  0%,100%{filter:drop-shadow(0 0 1px rgba(232,163,61,.3)) drop-shadow(0 0 3px rgba(232,163,61,.15))}
+  50%{filter:drop-shadow(0 0 3px rgba(244,191,104,.85)) drop-shadow(0 0 9px rgba(232,163,61,.6))}
+}
+@keyframes led-call-glow{
+  0%,100%{box-shadow:0 0 0 1px rgba(232,163,61,.3),0 0 8px rgba(232,163,61,.22);border-color:rgba(217,160,58,.65)}
+  50%{box-shadow:0 0 0 1px rgba(244,191,104,.7),0 0 14px rgba(232,163,61,.6),0 0 26px rgba(232,163,61,.28);border-color:#f4bf68}
+}
+@keyframes led-phone-glow{
+  0%,100%{filter:drop-shadow(0 0 1px rgba(232,163,61,.25))}
+  50%{filter:drop-shadow(0 0 4px rgba(244,191,104,.75)) drop-shadow(0 0 10px rgba(232,163,61,.45))}
+}
+@keyframes led-note-glow{
+  0%,100%{text-shadow:none}
+  50%{text-shadow:0 0 6px rgba(244,191,104,.55)}
+}
+@keyframes led-3d-glow{
+  0%,100%{box-shadow:0 0 0 0 rgba(244,191,104,0),0 0 6px rgba(232,163,61,.25)}
+  50%{box-shadow:0 0 0 2px rgba(244,191,104,.55),0 0 16px rgba(232,163,61,.65),0 0 28px rgba(232,163,61,.3)}
+}
+
+/* ---------- reduced motion: everything static, original colors ---------- */
+@media (prefers-reduced-motion: reduce){
+  .nav .brand .brand-name{
+    animation:none!important;background:none;
+    -webkit-text-fill-color:var(--accent);color:var(--accent);filter:none;
+  }
+  .nav .brand .brand-name span{color:var(--accent);-webkit-text-fill-color:var(--accent)}
+  .nav .brand img{animation:none!important;filter:none}
+  .nav .nav-call{animation:none!important}
+  .nav .nav-call::after,
+  .nav .nav-links a.nav-3d::after{animation:none!important;display:none}
+  .nav .nav-links a.nav-phone .np-num{
+    animation:none!important;background:none;-webkit-text-fill-color:#ffd98a!important;filter:none;
+  }
+  .nav .nav-links a.nav-phone .np-note{animation:none!important;text-shadow:none}
+  .nav .nav-links a.nav-3d{animation:none!important}
+}
+
+/* ---------- no background-clip:text support: keep solid colors ---------- */
+@supports not ((background-clip:text) or (-webkit-background-clip:text)){
+  .nav .brand .brand-name{background:none;-webkit-text-fill-color:var(--accent);color:var(--accent)}
+  .nav .nav-links a.nav-phone .np-num{background:none;-webkit-text-fill-color:#ffd98a!important}
+}
