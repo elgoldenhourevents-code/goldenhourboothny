@@ -261,3 +261,6 @@ body:has(.sticky-cta):has(.cookie-banner.show){padding-bottom:calc(176px + env(s
   .nav .brand .brand-name{background:none;-webkit-text-fill-color:var(--accent);color:var(--accent)}
   .nav .nav-links a.nav-phone .np-num{background:none;-webkit-text-fill-color:#ffd98a!important}
 }
+/* Hero: emotional headline first, location as secondary line (Dec 12, 2026) */
+.hero-copy .hero-loc{margin:.55rem 0 .2rem;font-size:.82rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#f4bf68}
+.hero-copy .hero-sub{margin:.35rem 0 .6rem;font-size:1.15rem;font-weight:600;color:var(--text)}
