@@ -106,6 +106,16 @@ body:has(.hero-cta) .cookie-banner.show{transform:none}
 @media(max-width:760px){.trust .trust-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.trust .trust-grid span{font-size:.85rem}}
 @media(max-width:420px){.trust .trust-grid{grid-template-columns:1fr;gap:.8rem}}
 
+/* Sidekick 2026-12-11: phones - keep the footer and contact links clear of the cookie banner and bottom bars */
+@media(max-width:760px){
+body:has(.mobile-bar):has(.cookie-banner.show){padding-bottom:calc(176px + env(safe-area-inset-bottom))}
+body:has(.mobile-bar):has(.cookie-banner.show) .lens{bottom:calc(184px + env(safe-area-inset-bottom))}
+}
+@media(max-width:700px){
+body:has(.sticky-cta) .cookie-banner{bottom:calc(84px + env(safe-area-inset-bottom))}
+body:has(.sticky-cta):has(.cookie-banner.show){padding-bottom:calc(176px + env(safe-area-inset-bottom))}
+}
+
 /* LED-sign header: preview only (Sidekick, Dec 11 2026).
    Ready to append to the END of /workspace/gh-site/styles.css.
    Targets in the header (.nav):

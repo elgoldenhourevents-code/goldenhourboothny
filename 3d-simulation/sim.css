@@ -104,3 +104,5 @@
   .sim-reset-btn{padding:0 .55rem;font-size:.82rem;white-space:nowrap}
 }
 @media(max-width:380px){.sim-icon-btn{min-width:34px}}
+/* Backdrop picker: the swatches already list Pure Black and Champagne, so hide the duplicate dropdown (kept in the page for the script). */
+#backdrop-select{display:none}

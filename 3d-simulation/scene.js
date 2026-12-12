@@ -1413,7 +1413,7 @@ const isCoarse = matchMedia('(pointer: coarse)').matches;
 
 // ---------- corner start view: behind + beside + slightly above the booth, screen facing the visitor ----------
 // (VIEWS.full is replaced here so Reset and "Full setup" return to the same corner view)
-VIEWS.full = { pos: [-0.25, 2.3, -1.15], target: [0.3, 1.0, 0.85] }; // corner start view: from behind the guests, left of the booth, screen about 15 deg off head-on, figure and guest area beside it
+VIEWS.full = { pos: [2.9, 2.4, -1.3], target: [0.3, 1.0, 0.4] }; // desktop / landscape start view: from the guest side, right of the booth, facing the Salsa 1 screen, figure off to the right (was [-0.25, 2.3, -1.15] -> [0.3, 1.0, 0.85], which sat behind the figure)
 VIEWS.fullPortrait = { pos: [-0.15, 2.3, -1.15], target: [0.45, 1.0, 0.85] }; // portrait phones: booth screen centred and readable, figure at the left
 setView(params.get('view') || 'full');
 
