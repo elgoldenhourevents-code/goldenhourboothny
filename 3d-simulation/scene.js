@@ -597,7 +597,7 @@ function screenCTATexture(portrait) {
   return tex;
 }
 ctaSeal.onload = () => { ctaTextures.forEach(({ tex, c, portrait }) => { drawCTA(c, portrait); tex.needsUpdate = true; }); if (window.__sim) { if (window.__sim.repaintScreen) window.__sim.repaintScreen(); window.__sim.requestRender(); } };
-ctaSeal.src = '/assets/logo-seal-icon.png';
+ctaSeal.src = '/3d-simulation/logo-seal-icon.webp?v=1'; // lossless WebP copy of /assets/logo-seal-icon.png (12 KB instead of 19 KB)
 const ctaMatPortrait = new THREE.MeshBasicMaterial({ map: screenCTATexture(true), toneMapped: false });
 const ctaMatLandscape = new THREE.MeshBasicMaterial({ map: screenCTATexture(false), toneMapped: false });
 
@@ -1126,9 +1126,15 @@ function requestRender() {
 }
 controls.addEventListener('change', requestRender);
 controls.addEventListener('start', () => { frames = 0; fpsStart = performance.now(); stage.classList.add('is-touched'); });
+let dprLowered = false;
 controls.addEventListener('end', () => {
   const dt = (performance.now() - fpsStart) / 1000;
   if (dt > 0.3) window.__simFps = Math.round(frames / dt);
+  // slow device: lower the render resolution once (phones to 1.25, desktops to 1.5); the look stays the same, just a touch softer
+  if (!dprLowered && dt > 1 && window.__simFps < 30) {
+    const lowered = Math.min(window.devicePixelRatio || 1, isPhone ? 1.25 : 1.5);
+    if (lowered < renderer.getPixelRatio()) { dprLowered = true; renderer.setPixelRatio(lowered); resize(); }
+  }
 });
 
 function resize() {
@@ -1140,12 +1146,7 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage);
 
-// adaptive pixel ratio: if rotation is slow on a phone, drop to 1.25
-if (isPhone) {
-  setTimeout(() => {
-    if (window.__simFps && window.__simFps < 30) { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25)); resize(); }
-  }, 8000);
-}
+// adaptive pixel ratio: see the 'end' handler above (checks after each drag instead of once, 8 s after load)
 
 // ---------- backdrop switching (material change only) ----------
 const select = document.getElementById('backdrop-select');
@@ -1214,12 +1215,14 @@ setBackdrop(params.get('backdrop') || BACKDROPS[0].id, false);
 setView(params.get('view') || 'full');
 
 // show canvas, hide poster once first frame is drawn
-requestAnimationFrame(() => {
+// Compile the shaders without freezing the page (KHR_parallel_shader_compile where available), then draw the first frame.
+const firstFrame = () => requestAnimationFrame(() => {
   faceSizeLabels();
   renderer.render(scene, camera);
   stage.classList.add('is-ready');
   window.__simReady = true;
 });
+Promise.race([(renderer.compileAsync && renderer.getContext().getExtension('KHR_parallel_shader_compile')) ? renderer.compileAsync(scene, camera) : Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]).catch(() => {}).then(firstFrame); // 4 s safety net
 
 // ---------- layout registry (used by edit mode, which only loads with ?edit=1) ----------
 const LAYOUT_KEY = 'gh3d-layout-v3'; // v3: Booth Blvd arrangement (v2 saved layouts are ignored)
@@ -1532,8 +1535,7 @@ function ledTick(now) {
     ledUniforms.uTime.value = ledClock;
     const c = new THREE.Color(); c.setHSL(((-ledClock * 0.08) % 1 + 1) % 1, 0.8, 0.6);
     ledGlow.color.copy(c);
-    faceSizeLabels();
-    renderer.render(scene, camera);
+    if (!raf) { faceSizeLabels(); renderer.render(scene, camera); } // while orbiting, renderLoop already draws this frame with the updated LED uniforms
   }
   ledRaf = requestAnimationFrame(ledTick);
 }
@@ -1551,7 +1553,8 @@ document.addEventListener('visibilitychange', updateLedLoop);
 const stripImg = new Image();
 let stripImgReady = false;
 stripImg.onload = () => { stripImgReady = true; if (screenState.mode === 'preview') paintScreen(); };
-stripImg.src = '/3d-simulation/strip-2x6.png';
+stripImg.fetchPriority = 'low'; // not needed for the first frame
+stripImg.src = '/3d-simulation/strip-2x6.webp?v=1'; // lossless WebP, pixel-identical to strip-2x6.png (158 KB instead of 267 KB)
 const screenState = { mode: 'welcome', n: 3, flash: 0 };
 function screenBase(g, W, H) {
   const u = W / 1024, cx = W / 2;
@@ -1885,7 +1888,8 @@ function composeStrip() {
   requestRender();
 }
 stripDesignImg.onload = () => { stripDesignReady = true; composeStrip(); };
-stripDesignImg.src = '/3d-simulation/strip-2x6.png';
+stripDesignImg.fetchPriority = 'low';
+stripDesignImg.src = '/3d-simulation/strip-2x6.webp?v=1';
 composeStrip();
 
 // ---------- pick up the printed strip and inspect it ----------

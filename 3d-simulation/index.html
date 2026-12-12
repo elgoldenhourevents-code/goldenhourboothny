@@ -139,16 +139,25 @@ document.getElementById("year").textContent=new Date().getFullYear();
   function start(){
     if(started)return; started=true;
     btn.hidden=true; loading.hidden=false;
-    import('/3d-simulation/scene.js?v=14').then(function(){loading.hidden=true;}).catch(function(e){
+    import('/3d-simulation/scene.js?v=15').then(function(){loading.hidden=true;}).catch(function(e){
       loading.textContent='The 3D view could not load on this device. The picture above shows the setup.';
       console.error(e);
     });
   }
   var saveData=navigator.connection&&navigator.connection.saveData;
+  // Once the poster picture has arrived (so it paints first), fetch the 3D code and its library in parallel instead of one after the other.
+  function preload(){
+    ['/3d-simulation/scene.js?v=15','/3d-simulation/vendor/three-min.mjs'].forEach(function(u){var l=document.createElement('link');l.rel='modulepreload';l.href=u;document.head.appendChild(l);});
+    var im=document.createElement('link');im.rel='preload';im.as='image';im.href='/3d-simulation/logo-seal-icon.webp?v=1';document.head.appendChild(im); // booth-screen logo, so it is there for the first frame
+  }
+  if(!saveData){
+    var po=document.getElementById('sim-poster');
+    if(po&&!(po.complete&&po.naturalWidth)){po.addEventListener('load',preload,{once:true});po.addEventListener('error',preload,{once:true});}else preload();
+  }
   if(saveData){btn.hidden=false;btn.addEventListener('click',start);}
   else if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();
-      if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:1500});else setTimeout(start,200);}},{rootMargin:'200px'});
+      if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:500});else setTimeout(start,200);}},{rootMargin:'200px'});
     io.observe(stage);
   } else { window.addEventListener('load',start); }
   btn.addEventListener('click',start);
