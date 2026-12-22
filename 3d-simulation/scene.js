@@ -60,7 +60,7 @@ const M = {
   umbrella: new THREE.MeshStandardMaterial({ color: '#f1f1ee', roughness: 0.8, side: THREE.DoubleSide }),
   led: new THREE.MeshStandardMaterial({ color: '#e8a33d', emissive: '#e8a33d', emissiveIntensity: 0.9 }),
   carpet: new THREE.MeshStandardMaterial({ color: '#8e1420', roughness: 0.95 }),
-  stanchionGold: new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.25, metalness: 0.9 }), // polished brand gold VIP posts
+  stanchionGold: new THREE.MeshStandardMaterial({ color: '#232429', roughness: 0.34, metalness: 0.78, emissive: '#0b0c0f', emissiveIntensity: 0.35 }), // satin black metal VIP posts, bases and ball tops (was polished gold); slight sheen + soft lift so they read against the dark background
   feet: new THREE.MeshStandardMaterial({ color: '#e9e9e6', roughness: 0.6 }),
 };
 const backdropMat = new THREE.MeshStandardMaterial({ color: BACKDROPS[0].color, roughness: 0.92, metalness: 0 });
@@ -412,6 +412,7 @@ const TABLE = { x: -1.25, z: -0.15, w: 1.2, d: 0.6, h: 0.76 }; // layout v3: whe
 // Front (paper door + print exit) is local +z; the table is turned 180 degrees so this faces the guest area.
 const printer = new THREE.Group();
 const PRINT = {};
+function STRIP_LEN_LOCAL() { return 0.1524; }
 {
   const W = 0.275, D = 0.366, H = 0.170;
   const shell = new THREE.MeshStandardMaterial({ color: '#e4e4e0', roughness: 0.42, metalness: 0.02 });
@@ -479,7 +480,43 @@ const PRINT = {};
   strip.name = 'print-strip';
   printer.add(strip);
   PRINT.strip = strip; PRINT.printer = printer; PRINT.slotY = slotY; PRINT.fz = fz;
-  // (no separate catcher tray: only the printed strip itself comes out of the slot)
+
+  // Small output catch tray (Lester, Dec 22): compact dark-charcoal tray hooked onto the front face just below the
+  // print slot, sitting over the top of the black paper door. Angled floor, low side rails and a front lip so the
+  // 2x6 strip drops in and rests there, leaning slightly, instead of hanging in the air.
+  const trayMat = new THREE.MeshStandardMaterial({ color: '#3b3e46', roughness: 0.38, metalness: 0.3 });
+  const trayIn = new THREE.MeshStandardMaterial({ color: '#34373f', roughness: 0.55, metalness: 0.2 });
+  const tray = new THREE.Group(); tray.name = 'print-tray';
+  const TRAY = { w: 0.124, len: 0.132, backY: 0.110, tilt: 0.62 };  // tilt ~35 deg so the resting strip faces the viewer  // tilt: floor slopes down toward the front lip (~17 deg)
+  {
+    const tw = TRAY.w, tl = TRAY.len, th = 0.003;
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(tw, th, tl), trayIn);
+    floor.position.set(0, 0, tl / 2);
+    tray.add(floor);
+    for (const sx of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.022, tl), trayMat);
+      rail.position.set(sx * (tw / 2 - 0.002), 0.011, tl / 2);
+      tray.add(rail);
+    }
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(tw, 0.024, 0.004), trayMat);
+    lip.position.set(0, 0.012, tl - 0.002);
+    tray.add(lip);
+    // short mounting tab up to the slot lip
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(tw * 0.8, 0.014, 0.004), trayMat);
+    tab.position.set(0, 0.004, 0.001);
+    tray.add(tab);
+    tray.rotation.x = TRAY.tilt;
+    tray.position.set(0.006, TRAY.backY, fz + 0.0025);
+    printer.add(tray);
+    // resting pose of the strip in the tray (printer-local): lying on the tray floor, leaning with it, front end against the lip
+    const restZ = tl - 0.004 - STRIP_LEN_LOCAL() / 2;          // along the tray floor from its back edge
+    const c = Math.cos(TRAY.tilt), sn = Math.sin(TRAY.tilt);
+    PRINT.rest = {
+      pos: new THREE.Vector3(0.006, TRAY.backY - restZ * sn + 0.0022 * c, fz + 0.0025 + restZ * c + 0.0022 * sn),
+      rot: TRAY.tilt,
+    };
+    PRINT.tray = tray;
+  }
 
   printer.position.set(0.26, TABLE.h, -0.02);
   printer.rotation.y = Math.PI; // turn the printer so its front (paper door + print slot) faces the visitors, same way as the Grab a Prop panel (was facing the backdrop)
@@ -1117,6 +1154,7 @@ function setView(name, animate = false) {
   cancelViewAnim();
   if (!VIEWS[name]) name = 'full';
   currentView = name;
+  updateBackPill();
   const { p, t } = viewPose(name);
   controls.minDistance = CLOSE_MIN_DISTANCE;
   if (!animate || reduceMotion) {
@@ -1141,7 +1179,12 @@ function setView(name, animate = false) {
   };
   viewAnim = requestAnimationFrame(step);
 }
+function updateBackPill() {
+  const pill = document.getElementById('sim-back-pill');
+  if (pill) pill.hidden = !(currentView === 'table' || currentView === 'booth');
+}
 function markViewButtons(name) {
+  updateBackPill();
   document.querySelectorAll('.sim-view-btn[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false'));
 }
 
@@ -1698,6 +1741,35 @@ function animateStrip(dur, from, to, done) {
   };
   seqRaf = requestAnimationFrame(step);
 }
+const STRIP_OUT_TILT = 0.28;
+function placeStripInTray() {
+  strip.position.copy(PRINT.rest.pos);
+  strip.rotation.set(PRINT.rest.rot, 0, 0);
+}
+// After the strip has slid out of the slot, it tips forward, drops into the catch tray and settles with a small bounce.
+function dropStripIntoTray(done) {
+  if (reduceMotion) { placeStripInTray(); requestRender(); if (done) done(); return; }
+  const p0 = strip.position.clone(), r0 = strip.rotation.x;
+  const rest = PRINT.rest;
+  const dur = 1100, t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / dur);
+    const tip = Math.min(1, t / 0.35);
+    const fall = Math.min(1, Math.max(0, (t - 0.3) / 0.5));
+    const g = fall * fall;                         // accelerating fall
+    const midY = p0.y - 0.004 * tip, midZ = p0.z + 0.012 * tip;
+    let y = midY + (rest.pos.y - midY) * g;
+    const z = midZ + (rest.pos.z - midZ) * (fall < 1 ? fall * 0.85 + 0.15 * g : 1);
+    if (t > 0.8) { const b = (t - 0.8) / 0.2; y = rest.pos.y + 0.006 * Math.sin(b * Math.PI) * (1 - b); }
+    strip.position.set(rest.pos.x, y, z);
+    const rotTip = r0 + 0.25 * tip;
+    strip.rotation.x = fall < 1 ? rotTip + (rest.rot - rotTip) * g : rest.rot;
+    requestRender();
+    if (t < 1) seqRaf = requestAnimationFrame(step);
+    else { seqRaf = 0; placeStripInTray(); requestRender(); if (done) done(); }
+  };
+  seqRaf = requestAnimationFrame(step);
+}
 function startSequence() {
   if (seqRunning) return false;
   if (inspectOpen) return false;
@@ -1716,11 +1788,12 @@ function startSequence() {
     screenState.mode = 'printing'; paintScreen(0);
     strip.visible = true; strip.position.z = stripIn.z;
     say('Printing your photo strip');
-    animateStrip(reduceMotion ? 900 : 2400, stripIn.z, stripOut.z, () => {
+    strip.position.y = stripOut.y; strip.rotation.x = STRIP_OUT_TILT;
+    animateStrip(reduceMotion ? 900 : 2400, stripIn.z, stripOut.z, () => dropStripIntoTray(() => {
       printed = true; paintScreen(1); say('Your print is ready. Tap the print to take a closer look.');
       seqDoneAt = performance.now();
       later(20000, resetSequence);
-    });
+    }));
   });
   return true;
 }
@@ -1729,6 +1802,7 @@ function resetSequence() {
   seqRunning = false; printed = false;
   setBoothFlash(0);
   strip.visible = false;
+  strip.position.set(0.006, stripOut.y, stripOut.z); strip.rotation.set(STRIP_OUT_TILT, 0, 0);
   screenState.mode = 'welcome'; paintScreen();
   say('Booth screen reset to Push to Start');
 }
@@ -2389,4 +2463,83 @@ var glasses = new THREE.Group();
   }, { passive: true });
   window.__sim.focusTable = focusTable;
   window.__sim.viewState = () => ({ currentView, animating: !!viewAnim, pos: camera.position.toArray(), target: controls.target.toArray(), minDistance: controls.minDistance });
+}
+
+
+// ---------- smoother zoom between the table / booth close-ups and the full setup ----------
+{
+  const backPill = document.getElementById('sim-back-pill');
+  if (backPill) backPill.addEventListener('click', () => {
+    markViewButtons('full');
+    setView('full', true);
+    if (live) live.textContent = 'Back to the full setup.';
+  });
+  updateBackPill();
+
+  // Auto-recenter on zoom-out: while focused on the table or booth, pinching / scrolling / "-" zooming out
+  // eases the orbit target back toward the full-setup centre, so the whole booth comes back into frame.
+  const RECENTER_START = 3.0, RECENTER_END = 5.6;
+  let lastDist = camera.position.distanceTo(controls.target);
+  let zoomAnchor = null;   // target at the moment the zoom-out began
+  const fullTarget = () => viewPose('full').t;
+  function recenterCheck() {
+    const d = camera.position.distanceTo(controls.target);
+    const zoomingOut = d > lastDist + 1e-4;
+    lastDist = d;
+    if (viewAnim || inspectOpen) return;
+    if (!(currentView === 'table' || currentView === 'booth')) { zoomAnchor = null; return; }
+    if (!zoomingOut) return;
+    if (!zoomAnchor) zoomAnchor = controls.target.clone();
+    if (d <= RECENTER_START) return;
+    const k = Math.min(1, (d - RECENTER_START) / (RECENTER_END - RECENTER_START));
+    const e = k * k * (3 - 2 * k);
+    const ft = fullTarget();
+    // keep the camera looking at the same spot while the target slides: move target, keep camera position
+    controls.target.lerpVectors(zoomAnchor, ft, e);
+    camera.lookAt(controls.target);
+    if (k >= 1) {
+      currentView = 'full'; zoomAnchor = null;
+      markViewButtons('full');
+      updateBackPill();
+    }
+    lastDist = camera.position.distanceTo(controls.target);
+    requestRender();
+  }
+  controls.addEventListener('change', recenterCheck);
+
+  // Tap the photo booth (stand / pole / head shell, but not the Push to Start screen) to glide to Booth front.
+  const boothRay = new THREE.Raycaster();
+  const boothNdc = new THREE.Vector2();
+  function hitBoothBody(e) {
+    const r = canvas.getBoundingClientRect();
+    boothNdc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    boothRay.setFromCamera(boothNdc, camera);
+    const all = boothRay.intersectObjects(scene.children, true).filter((h) => visibleChain(h.object) && h.object.material && !(h.object.material.transparent && h.object.material.depthWrite === false));
+    if (!all.length) return false;
+    let o = all[0].object, onBooth = false;
+    while (o) { if (o === booth) { onBooth = true; break; } o = o.parent; }
+    return onBooth;
+  }
+  function focusBooth() {
+    markViewButtons('booth');
+    setView('booth', true);
+    if (live) live.textContent = 'Zoomed in on the photo booth. Tap Push to Start on the screen, or use Full setup to go back.';
+  }
+  canvas.addEventListener('pointerup', (e) => {
+    if (EDIT_MODE || inspectOpen || hatTapHandled || performance.now() < ignoreTapUntil) return;
+    const gst = gesture;
+    if (pointers.size > 1 || !gst || gst.moved || gst.multi) return;
+    if (performance.now() - gst.t > 700) return;
+    if (strip.visible && hitStrip(e)) return;
+    if (hitScreen(e)) return;                 // the Push to Start screen keeps its own tap
+    if (currentView === 'booth') return;
+    if (!hitBoothBody(e)) return;
+    hatTapHandled = true;
+    focusBooth();
+  }, true);
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || inspectOpen || EDIT_MODE || currentView === 'booth') return;
+    if (!canvas.style.cursor && hitBoothBody(e) && !hitScreen(e)) canvas.style.cursor = 'pointer';
+  }, { passive: true });
+  window.__sim.focusBooth = focusBooth;
 }

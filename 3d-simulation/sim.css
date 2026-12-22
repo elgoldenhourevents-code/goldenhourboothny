@@ -110,3 +110,9 @@
 /* Camera views: Full setup / Booth front / Table & Printer */
 .sim-views{grid-template-columns:repeat(3,1fr)}
 @media(max-width:480px){.sim-views{gap:.4rem;padding:.5rem}.sim-view-btn{font-size:.92rem;padding:0 .25rem}}
+
+/* On-canvas "Full setup" pill: shown while zoomed into the table or the booth */
+.sim-back-pill{position:absolute;right:.7rem;top:.6rem;z-index:4;min-height:40px;padding:.35rem .9rem;border-radius:999px;border:1.5px solid #e8a33d;background:rgba(26,27,32,.86);color:#f4bf68;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.sim-back-pill[hidden]{display:none}
+.sim-back-pill:focus-visible{outline:3px solid #f4bf68;outline-offset:2px}
+@media(max-width:900px){.sim-back-pill{top:2.6rem;right:.6rem;font-size:.86rem;min-height:38px}}
