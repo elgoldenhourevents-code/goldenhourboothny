@@ -60,7 +60,8 @@ const M = {
   umbrella: new THREE.MeshStandardMaterial({ color: '#f1f1ee', roughness: 0.8, side: THREE.DoubleSide }),
   led: new THREE.MeshStandardMaterial({ color: '#e8a33d', emissive: '#e8a33d', emissiveIntensity: 0.9 }),
   carpet: new THREE.MeshStandardMaterial({ color: '#8e1420', roughness: 0.95 }),
-  stanchionGold: new THREE.MeshStandardMaterial({ color: '#232429', roughness: 0.34, metalness: 0.78, emissive: '#0b0c0f', emissiveIntensity: 0.35 }), // satin black metal VIP posts, bases and ball tops (was polished gold); slight sheen + soft lift so they read against the dark background
+  stanchionGold: new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.25, metalness: 0.9 }), // polished brand gold VIP posts (bases and poles)
+  stanchionTopBlack: new THREE.MeshStandardMaterial({ color: '#232429', roughness: 0.34, metalness: 0.78, emissive: '#0b0c0f', emissiveIntensity: 0.35 }), // satin black round ball finial on top of each VIP post (Lester, Dec 22); slight sheen + soft lift so it reads against the dark background
   feet: new THREE.MeshStandardMaterial({ color: '#e9e9e6', roughness: 0.6 }),
 };
 const backdropMat = new THREE.MeshStandardMaterial({ color: BACKDROPS[0].color, roughness: 0.92, metalness: 0 });
@@ -1012,7 +1013,7 @@ const ropes = [];
     const g = new THREE.Group();
     const base = new THREE.Mesh(baseGeo, M.stanchionGold); base.position.y = 0.0125; g.add(base);
     const pole = new THREE.Mesh(poleGeo, M.stanchionGold); pole.position.y = 0.025 + 0.46; g.add(pole);
-    const top = new THREE.Mesh(topGeo, M.stanchionGold); top.position.y = 0.935; g.add(top); // ball top ~0.98 m (38.6 in)
+    const top = new THREE.Mesh(topGeo, M.stanchionTopBlack); top.position.y = 0.935; g.add(top); // ball top ~0.98 m (38.6 in)
     const sh = contactShadow(0.5, 0.5, 0, 0, 0.3); sh.position.set(0.05, 0.004, 0.05); g.add(sh);
     g.position.set(p.x, 0, p.z);
     scene.add(g);
