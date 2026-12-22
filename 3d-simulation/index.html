@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261206">
 <link rel="manifest" href="/site.webmanifest?v=20261206">
 <link rel="stylesheet" href="/styles.css?v=20261211s5">
-<link rel="stylesheet" href="/3d-simulation/sim.css?v=7">
+<link rel="stylesheet" href="/3d-simulation/sim.css?v=8">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-WRQ2430DXH"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'denied','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});gtag('js',new Date());gtag('config','G-WRQ2430DXH');</script>
@@ -88,6 +88,7 @@
       <div class="sim-views" role="group" aria-label="Camera views">
         <button type="button" class="sim-view-btn" data-view="full" aria-pressed="true">Full setup</button>
         <button type="button" class="sim-view-btn" data-view="booth" aria-pressed="false">Booth front</button>
+        <button type="button" class="sim-view-btn" data-view="table" aria-pressed="false">Table &amp; Printer</button>
       </div>
 
       <div class="sim-stage" id="sim-stage">
@@ -139,7 +140,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
   function start(){
     if(started)return; started=true;
     btn.hidden=true; loading.hidden=false;
-    import('/3d-simulation/scene.js?v=16').then(function(){loading.hidden=true;}).catch(function(e){
+    import('/3d-simulation/scene.js?v=17').then(function(){loading.hidden=true;}).catch(function(e){
       loading.textContent='The 3D view could not load on this device. The picture above shows the setup.';
       console.error(e);
     });
@@ -147,7 +148,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
   var saveData=navigator.connection&&navigator.connection.saveData;
   // Once the poster picture has arrived (so it paints first), fetch the 3D code and its library in parallel instead of one after the other.
   function preload(){
-    ['/3d-simulation/scene.js?v=16','/3d-simulation/vendor/three-min.mjs'].forEach(function(u){var l=document.createElement('link');l.rel='modulepreload';l.href=u;document.head.appendChild(l);});
+    ['/3d-simulation/scene.js?v=17','/3d-simulation/vendor/three-min.mjs'].forEach(function(u){var l=document.createElement('link');l.rel='modulepreload';l.href=u;document.head.appendChild(l);});
     var im=document.createElement('link');im.rel='preload';im.as='image';im.href='/3d-simulation/logo-seal-icon.webp?v=1';document.head.appendChild(im); // booth-screen logo, so it is there for the first frame
   }
   if(!saveData){

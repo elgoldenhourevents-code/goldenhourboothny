@@ -1072,11 +1072,12 @@ const controls = new THREE.OrbitControls(camera, canvas);
 controls.enableDamping = !reduceMotion;
 controls.dampingFactor = 0.12;
 controls.enablePan = false;
-controls.minDistance = 5.6;   // Full setup: closest zoom still keeps the whole booth in view (Booth front allows closer, see setView)
+controls.minDistance = 0.85;  // closest zoom allowed, near enough to inspect the prop table and printer (was 5.6)
 controls.maxDistance = 11;    // phones start at distance 9 (portrait pull-back), so leave a little room to zoom out
 controls.minPolarAngle = 0.05;
 controls.maxPolarAngle = Math.PI / 2 - 0.04;
 controls.autoRotate = false;
+controls.zoomToCursor = true;   // scroll / pinch zooms toward the spot under the pointer, so visitors can zoom straight into the table & printer
 
 // Phones: let a vertical swipe that starts on the 3D view scroll the page (pan-y) instead of trapping it.
 // Sideways drags still rotate, pinch still zooms. OrbitControls sets touch-action:none, so override it here.
@@ -1091,21 +1092,57 @@ const VIEWS = {
   booth:  { pos: [-0.45, 1.35, -0.95], target: [0.30, 1.00, 1.05] }, // behind the guests, in front of the backdrop, looking at the booth screen
   printer:{ pos: [-0.55, 1.45, -1.05], target: [-1.30, 0.85, -0.15] }, // the table's printer slot faces the backdrop side
 };
-function setView(name) {
+// Close-up of the prop table: printer (DNP DS620A), glasses and top hat on top, "Grab a Prop" skirt below.
+// Guest side (+z), slightly above, looking a little down at the table top.
+VIEWS.table = { pos: [-1.25, 1.75, 2.1], target: [-1.25, 0.62, 0.0] };
+const CLOSE_MIN_DISTANCE = 0.85;   // visitors may dolly in close to the table / printer without clipping into them
+let currentView = 'full';
+let viewAnim = 0;
+function cancelViewAnim() { if (viewAnim) { cancelAnimationFrame(viewAnim); viewAnim = 0; } }
+controls.addEventListener('start', cancelViewAnim);   // a drag / pinch takes over from any running camera move
+
+function viewPose(name) {
   const aspect0 = camera.aspect || 1;
   const v = (name === 'full' && aspect0 < 1 && VIEWS.fullPortrait) || VIEWS[name] || VIEWS.full;
-  // fit for portrait phones: pull camera back
   const aspect = camera.aspect || 1;
-  const k = (aspect < 1 && name !== 'full') ? Math.min(1 / aspect, 1.8) : 1; // the corner start view is already framed for portrait phones
+  let k = (aspect < 1 && name !== 'full') ? Math.min(1 / aspect, 1.8) : 1; // the corner start view is already framed for portrait phones
+  if (name === 'table' && aspect < 1) k = Math.min(Math.max(1 / aspect, 1) * 0.98, 1.6);   // narrow phone frame: pull back so the whole table fits
   const t = new THREE.Vector3(...v.target);
   const p = new THREE.Vector3(...v.pos);
   p.sub(t).multiplyScalar(k).add(t);
-  camera.position.copy(p);
-  controls.target.copy(t);
-  // Booth front is framed on the booth itself, so it may zoom closer than the full-setup view
-  controls.minDistance = name === 'booth' ? 2.4 : Math.min(2.6, 0.85 * p.distanceTo(t));   // corner start view sits ~3.3 m from its target
-  controls.update();
-  requestRender();
+  return { p, t };
+}
+
+function setView(name, animate = false) {
+  cancelViewAnim();
+  if (!VIEWS[name]) name = 'full';
+  currentView = name;
+  const { p, t } = viewPose(name);
+  controls.minDistance = CLOSE_MIN_DISTANCE;
+  if (!animate || reduceMotion) {
+    camera.position.copy(p);
+    controls.target.copy(t);
+    controls.update();
+    requestRender();
+    return;
+  }
+  // Smooth move: ease the camera position and the orbit target together (straight blend, slightly lifted midpoint)
+  const p0 = camera.position.clone(), t0 = controls.target.clone();
+  const dur = 950, start = performance.now();
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const step = () => {
+    const x = Math.min(1, (performance.now() - start) / dur), e = ease(x);
+    camera.position.lerpVectors(p0, p, e);
+    controls.target.lerpVectors(t0, t, e);
+    camera.lookAt(controls.target);
+    requestRender();
+    if (x < 1) { viewAnim = requestAnimationFrame(step); }
+    else { viewAnim = 0; camera.position.copy(p); controls.target.copy(t); controls.update(); requestRender(); }
+  };
+  viewAnim = requestAnimationFrame(step);
+}
+function markViewButtons(name) {
+  document.querySelectorAll('.sim-view-btn[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false'));
 }
 
 let needsRender = true, raf = 0, frames = 0, fpsStart = 0;
@@ -1205,8 +1242,10 @@ document.querySelectorAll('[data-zoom]').forEach((btn) => {
 // view buttons
 document.querySelectorAll('[data-view]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-    setView(btn.dataset.view);
+    const name = btn.dataset.view;
+    const animate = name === 'table' || currentView === 'table' || btn.classList.contains('sim-view-btn');
+    markViewButtons(name);
+    setView(name, animate);
   });
 });
 
@@ -2077,6 +2116,30 @@ if (params.get('edit') === '1') {
 
 // ---------- hat toggle: tap the top hat on the props table -> it goes onto the figure's head; tap it there -> back on the table ----------
 // No grab/held step. The hat is re-parented (table <-> figure) keeping its world transform, then animated along a small arc.
+
+// Phone close-ups: the hat / glasses finger-sized hit boxes (min 24 px) can cover the printer when the table is small on screen.
+// If the tap lands on the printer itself and not on the prop's own outline, leave it for the table/printer zoom.
+const _propRay = new THREE.Raycaster(); const _propNdc = new THREE.Vector2();
+function tapOnPrinterNotProp(e, obj, hx, hy, hz) {
+  const r = canvas.getBoundingClientRect();
+  _propNdc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  _propRay.setFromCamera(_propNdc, camera);
+  const hits = _propRay.intersectObject(tableGroup, true).filter((h) => visibleChain(h.object));
+  if (!hits.length) return false;
+  let o = hits[0].object, onPrinter = false;
+  while (o) { if (o === printer) { onPrinter = true; break; } o = o.parent; }
+  if (!onPrinter) return false;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const v = new THREE.Vector3();
+  obj.updateWorldMatrix(true, true);
+  for (const sx of [-1, 1]) for (const sy of (hy.length === 2 ? hy : [-1, 1])) for (const sz of [-1, 1]) {
+    v.set(sx * hx, sy * hy, sz * hz).applyMatrix4(obj.matrixWorld).project(camera);
+    const px = r.left + (v.x + 1) / 2 * r.width, py = r.top + (1 - v.y) / 2 * r.height;
+    x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+  }
+  const pad = 6;
+  const inside = e.clientX >= x0 - pad && e.clientX <= x1 + pad && e.clientY >= y0 - pad && e.clientY <= y1 + pad;
+  return !inside;   // on the printer and outside the prop's own outline
+}
 {
   const HAT_TABLE_POS = tophat.position.clone();
   const HAT_TABLE_QUAT = tophat.quaternion.clone();
@@ -2164,6 +2227,7 @@ if (params.get('edit') === '1') {
     if (strip.visible && hitStrip(e)) return;          // the printed strip keeps priority
     const dh = hitHat(e);
     if (dh === Infinity) return;
+    if (tapOnPrinterNotProp(e, tophat, 0.148, [0, 1], 0.148)) return;
     if (window.__propHitGlasses && window.__propHitGlasses(e) < dh) return;   // tap is closer to the glasses
     hatTapHandled = true;   // let the event continue so OrbitControls and the tap tracker see the release
     setHat(!hatOnHead);
@@ -2278,9 +2342,51 @@ var glasses = new THREE.Group();
     if (strip.visible && hitStrip(e)) return;
     const dg = hitGlasses(e);
     if (dg === Infinity) return;
+    if (tapOnPrinterNotProp(e, glasses, 0.09, 0.045, 0.14)) return;
     if (window.__propHitHat && window.__propHitHat(e) < dg) return;   // tap is closer to the hat
     hatTapHandled = true;   // same flag: the booth/strip tap handler skips this tap
     setGlasses(!glassesOnFace);
   }, true);
   window.__simGlasses = { setGlasses, state: () => ({ glassesOnFace, animating: !!gAnim, parent: glasses.parent === figure ? 'figure' : glasses.parent === tableGroup ? 'table' : 'scene' }), glasses };
+}
+
+
+// ---------- Table & Printer close-up: tap / click the prop table or the DNP DS620A printer to zoom in ----------
+{
+  const tableRay = new THREE.Raycaster();
+  const tableNdc = new THREE.Vector2();
+  function hitTable(e) {
+    const r = canvas.getBoundingClientRect();
+    tableNdc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    tableRay.setFromCamera(tableNdc, camera);
+    const hits = tableRay.intersectObject(tableGroup, true).filter((h) => visibleChain(h.object) && h.object.material && h.object.material.opacity !== 0 && !(h.object.material.transparent && h.object.material.depthWrite === false));
+    if (!hits.length) return false;
+    // something else (booth, figure, backdrop...) in front of the table wins
+    const all = tableRay.intersectObjects(scene.children, true).filter((h) => visibleChain(h.object) && h.object.material && !(h.object.material.transparent && h.object.material.depthWrite === false));
+    return !all.length || all[0].distance >= hits[0].distance - 1e-4;
+  }
+  function focusTable() {
+    markViewButtons('table');
+    setView('table', true);
+    if (live) live.textContent = 'Zoomed in on the prop table and printer. Use Full setup or Reset to go back.';
+  }
+  canvas.addEventListener('pointerup', (e) => {
+    if (EDIT_MODE || inspectOpen || hatTapHandled || performance.now() < ignoreTapUntil) return;
+    const gst = gesture;
+    if (pointers.size > 1 || !gst || gst.moved || gst.multi) return;
+    if (performance.now() - gst.t > 700) return;
+    if (strip.visible && hitStrip(e)) return;      // the printed strip keeps priority
+    if (hitScreen(e)) return;                      // booth screen keeps priority
+    if (currentView === 'table') return;           // already close: leave taps to the hat / glasses props
+    if (!hitTable(e)) return;
+    hatTapHandled = true;                          // the booth/strip tap handler skips this tap
+    focusTable();
+  }, true);
+  // mouse: show a pointer cursor over the table while it can be zoomed
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || inspectOpen || EDIT_MODE || currentView === 'table') return;
+    if (!canvas.style.cursor && hitTable(e)) canvas.style.cursor = 'pointer';
+  }, { passive: true });
+  window.__sim.focusTable = focusTable;
+  window.__sim.viewState = () => ({ currentView, animating: !!viewAnim, pos: camera.position.toArray(), target: controls.target.toArray(), minDistance: controls.minDistance });
 }

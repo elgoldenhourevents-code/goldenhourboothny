@@ -106,3 +106,7 @@
 @media(max-width:380px){.sim-icon-btn{min-width:34px}}
 /* Backdrop picker: the swatches already list Pure Black and Champagne, so hide the duplicate dropdown (kept in the page for the script). */
 #backdrop-select{display:none}
+
+/* Camera views: Full setup / Booth front / Table & Printer */
+.sim-views{grid-template-columns:repeat(3,1fr)}
+@media(max-width:480px){.sim-views{gap:.4rem;padding:.5rem}.sim-view-btn{font-size:.92rem;padding:0 .25rem}}
