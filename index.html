@@ -25,6 +25,7 @@
 <link rel="manifest" href="/site.webmanifest?v=20261206">
 <link rel="stylesheet" href="styles.css?v=20261212h1">
 <link rel="stylesheet" href="corp.css?v=corp1">
+<link rel="stylesheet" href="strip-showcase.css?v=strip2">
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <script type="application/ld+json">
 {
@@ -286,6 +287,81 @@
         <figure class="sm-item"><div class="sm-print sm-land"><span class="sm-tag">Sample layout</span><div class="sm-frame"><svg viewBox="0 0 100 80" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="36" cy="30" r="12"/><path d="M12 80c0-18 11-28 24-28s24 10 24 28z"/><circle cx="68" cy="34" r="10"/><path d="M48 80c1-15 9-24 20-24s19 9 20 24z"/></svg></div><div class="sm-foot"><img src="/assets/logo-seal-icon.svg?v=20261206" alt="" width="20" height="20"><strong>Your Event Name</strong><span>Date &middot; Golden Hour Booth NY</span></div></div><figcaption><b>4&times;6 full-frame, landscape</b>One big photo</figcaption></figure>
       </div>
     </div>
+    <!-- Interactive 2x6 photo strip showcase (added Dec 23, 2026). Sample designs built from free Pexels stock photos; see PHOTO-CREDITS.txt. -->
+    <div class="strip-showcase reveal" id="strip-styles">
+      <div class="ss-copy">
+        <p class="ss-kicker">Custom 2&times;6 photo strips</p>
+        <h3 id="ss-heading">See your strip in different styles</h3>
+        <p class="ss-lead">Every 2&times;6 strip is designed around your event, with your names, date, colors and theme. Tap the strip to flip through a few sample looks.</p>
+        <div class="ss-pills" role="group" aria-label="Choose a sample strip style">
+          <button type="button" class="ss-pill" data-i="0" aria-pressed="true"><i class="ss-dot ss-dot-real" aria-hidden="true"></i>Gender Reveal &middot; Couples</button>
+          <button type="button" class="ss-pill" data-i="1" aria-pressed="false"><i class="ss-dot ss-dot-real2" aria-hidden="true"></i>Gender Reveal &middot; Family</button>
+          <button type="button" class="ss-pill" data-i="2" aria-pressed="false"><i class="ss-dot ss-dot-wedding" aria-hidden="true"></i>Wedding</button>
+          <button type="button" class="ss-pill" data-i="3" aria-pressed="false"><i class="ss-dot ss-dot-quince" aria-hidden="true"></i>Quincea&ntilde;era</button>
+          <button type="button" class="ss-pill" data-i="4" aria-pressed="false"><i class="ss-dot ss-dot-bday" aria-hidden="true"></i>Birthday</button>
+          <button type="button" class="ss-pill" data-i="5" aria-pressed="false"><i class="ss-dot ss-dot-bw" aria-hidden="true"></i>Black &amp; White Glam</button>
+        </div>
+        <p class="ss-note">The first two strips are real prints from Baby Guerra&rsquo;s Gender Reveal; the other designs are samples made with stock photos. Your strip will have your guests&rsquo; photos and a design made just for your event.</p>
+        <a class="ss-link" href="/strip-design/">Already booked? Send us your strip design &rarr;</a>
+      </div>
+      <div class="ss-stage">
+        <div class="ss-shadow" aria-hidden="true"></div>
+        <button type="button" class="ss-strip" id="ss-strip" aria-describedby="ss-hint" aria-label="Sample 2 by 6 photo strip showing a real Gender Reveal strip (couples). Tap or press to see the next design.">
+          <span class="ss-deck">
+        <div class="ss-face ss-real ss-real-couples is-active" data-style="real-couples" aria-hidden="false">
+          <div class="ss-photos">
+            <picture><source type="image/webp" srcset="/assets/strip-samples/gender-reveal-2-1.webp"><img src="/assets/strip-samples/gender-reveal-2-1.jpg" width="1040" height="694" alt="" loading="eager" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/gender-reveal-2-2.webp"><img src="/assets/strip-samples/gender-reveal-2-2.jpg" width="1040" height="710" alt="" loading="eager" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/gender-reveal-2-3.webp"><img src="/assets/strip-samples/gender-reveal-2-3.jpg" width="1040" height="730" alt="" loading="eager" decoding="async"></picture>
+          </div>
+          <div class="ss-foot"><span class="ss-rule" aria-hidden="true"></span><strong class="ss-title"><span class="ss-l1">Baby Guerra&rsquo;s</span><span class="ss-l2">Gender Reveal</span></strong><span class="ss-date">September 1, 2025</span><span class="ss-brand"><img src="/assets/logo-seal-icon.svg?v=20261206" alt="" width="14" height="14" loading="lazy" decoding="async">Golden Hour Booth NY</span></div>
+        </div>
+        <div class="ss-face ss-real ss-real-family" data-style="real-family" aria-hidden="true">
+          <div class="ss-photos">
+            <picture><source type="image/webp" srcset="/assets/strip-samples/gender-reveal-1-1.webp"><img src="/assets/strip-samples/gender-reveal-1-1.jpg" width="1040" height="703" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/gender-reveal-1-2.webp"><img src="/assets/strip-samples/gender-reveal-1-2.jpg" width="1040" height="711" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/gender-reveal-1-3.webp"><img src="/assets/strip-samples/gender-reveal-1-3.jpg" width="1040" height="720" alt="" loading="lazy" decoding="async"></picture>
+          </div>
+          <div class="ss-foot"><span class="ss-rule" aria-hidden="true"></span><strong class="ss-title"><span class="ss-l1">Baby Guerra&rsquo;s</span><span class="ss-l2">Gender Reveal</span></strong><span class="ss-date">September 1, 2025</span><span class="ss-brand"><img src="/assets/logo-seal-icon.svg?v=20261206" alt="" width="14" height="14" loading="lazy" decoding="async">Golden Hour Booth NY</span></div>
+        </div>
+        <div class="ss-face ss-wedding" data-style="wedding" aria-hidden="true">
+          <div class="ss-photos">
+            <picture><source type="image/webp" srcset="/assets/strip-samples/wedding-1.webp"><img src="/assets/strip-samples/wedding-1.jpg" width="520" height="460" alt="" loading="eager" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/wedding-2.webp"><img src="/assets/strip-samples/wedding-2.jpg" width="520" height="460" alt="" loading="eager" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/wedding-3.webp"><img src="/assets/strip-samples/wedding-3.jpg" width="520" height="460" alt="" loading="eager" decoding="async"></picture>
+          </div>
+          <div class="ss-foot"><span class="ss-rule" aria-hidden="true"></span><strong class="ss-title">Emma <span class="ss-amp">&amp;</span> James</strong><span class="ss-date">June 14, 2026</span><span class="ss-brand"><img src="/assets/logo-seal-icon.svg?v=20261206" alt="" width="14" height="14" loading="lazy" decoding="async">Golden Hour Booth NY</span></div>
+        </div>
+        <div class="ss-face ss-quince" data-style="quince" aria-hidden="true">
+          <div class="ss-photos">
+            <picture><source type="image/webp" srcset="/assets/strip-samples/quince-1.webp"><img src="/assets/strip-samples/quince-1.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/quince-2.webp"><img src="/assets/strip-samples/quince-2.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/quince-3.webp"><img src="/assets/strip-samples/quince-3.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+          </div>
+          <div class="ss-foot"><span class="ss-rule" aria-hidden="true"></span><strong class="ss-title"><span class="ss-l1">Mis Quince</span><span class="ss-l2">Sofia</span></strong><span class="ss-date">August 22, 2026</span><span class="ss-brand"><img src="/assets/logo-seal-icon.svg?v=20261206" alt="" width="14" height="14" loading="lazy" decoding="async">Golden Hour Booth NY</span></div>
+        </div>
+        <div class="ss-face ss-birthday" data-style="birthday" aria-hidden="true">
+          <div class="ss-photos">
+            <picture><source type="image/webp" srcset="/assets/strip-samples/birthday-1.webp"><img src="/assets/strip-samples/birthday-1.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/birthday-2.webp"><img src="/assets/strip-samples/birthday-2.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/birthday-3.webp"><img src="/assets/strip-samples/birthday-3.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+          </div>
+          <div class="ss-foot"><span class="ss-rule" aria-hidden="true"></span><strong class="ss-title">Bella&rsquo;s 30th</strong><span class="ss-date">March 7, 2026</span><span class="ss-brand"><img src="/assets/logo-seal-icon.svg?v=20261206" alt="" width="14" height="14" loading="lazy" decoding="async">Golden Hour Booth NY</span></div>
+        </div>
+        <div class="ss-face ss-bw" data-style="bw" aria-hidden="true">
+          <div class="ss-photos">
+            <picture><source type="image/webp" srcset="/assets/strip-samples/bw-1.webp"><img src="/assets/strip-samples/bw-1.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/bw-2.webp"><img src="/assets/strip-samples/bw-2.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+            <picture><source type="image/webp" srcset="/assets/strip-samples/bw-3.webp"><img src="/assets/strip-samples/bw-3.jpg" width="520" height="460" alt="" loading="lazy" decoding="async"></picture>
+          </div>
+          <div class="ss-foot"><span class="ss-rule" aria-hidden="true"></span><strong class="ss-title">The Night to Remember</strong><span class="ss-date">October 10, 2026</span><span class="ss-brand"><img src="/assets/logo-seal-icon.svg?v=20261206" alt="" width="14" height="14" loading="lazy" decoding="async">Golden Hour Booth NY</span></div>
+        </div>
+          </span>
+        </button>
+        <p class="ss-hint" id="ss-hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V5a2 2 0 0 1 4 0v6"/><path d="M13 9.5a2 2 0 0 1 4 0V12"/><path d="M17 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.6 13.6a1.8 1.8 0 0 1 2.8-2.3L9 13"/></svg> Tap strip to switch <span class="ss-count" aria-hidden="true">&middot; <b id="ss-num">1</b>/6</span></p>
+        <p class="ss-sr" id="ss-live" aria-live="polite"></p>
+      </div>
+    </div>
     <p class="note"><strong>Silver or Gold?</strong> Both include an on-site attendant and unlimited instant prints. Gold doubles the time to 6 hours (Silver is 3), adds the red carpet and upgrades to a premium backdrop. Choose Silver for parties and short events; choose Gold for weddings and long evenings.</p>
     <p class="note">Sales tax may apply. A $150 deposit holds your date (<a href="/terms#deposit">refund rules</a>).</p>
   </div>
@@ -472,6 +548,7 @@
   <a href="/book" class="mb-book">Book Your Date</a>
 </div>
 <script src="script.js?v=lens1" defer></script>
+<script src="strip-showcase.js?v=strip2" defer></script>
 <script src="/form-validate.js" defer></script>
 <script src="/consent.js" defer></script>
 </body>

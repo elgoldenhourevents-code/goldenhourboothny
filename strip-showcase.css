@@ -1,0 +1,114 @@
+/* Interactive 2x6 photo strip showcase (homepage, Packages section) */
+.strip-showcase{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2rem 3.5rem;max-width:940px;margin:3rem auto 0;padding:2.4rem 2.6rem;border-radius:20px;background:radial-gradient(120% 90% at 80% 20%,rgba(232,163,61,.16),rgba(232,163,61,0) 60%),linear-gradient(160deg,#121317,#1d1c1a);border:1px solid rgba(232,163,61,.28);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.ss-copy{text-align:left;min-width:0}
+.ss-kicker{margin:0 0 .5rem;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
+.strip-showcase h3{margin:0 0 .7rem;font-family:var(--serif);font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.2;color:#f3f1ec}
+.ss-lead{margin:0 0 1.3rem;color:#c9cdd8;line-height:1.6;max-width:440px}
+.ss-pills{display:flex;flex-wrap:wrap;gap:.55rem;margin:0 0 1.2rem}
+.ss-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .95rem;border-radius:999px;border:1px solid rgba(244,191,104,.45);background:rgba(255,255,255,.04);color:#eef1f7;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.ss-pill:hover{border-color:var(--accent);transform:translateY(-1px)}
+.ss-pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#1a1200}
+.ss-pill:focus-visible,.ss-strip:focus-visible,.ss-link:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+.ss-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+.ss-dot-wedding{background:linear-gradient(135deg,#fbf7ee 50%,#c9a45c 50%)}
+.ss-dot-quince{background:linear-gradient(135deg,#1c1b20 50%,#d8a55a 50%)}
+.ss-dot-bday{background:linear-gradient(135deg,#fff4e6 50%,#e58a5c 50%)}
+.ss-dot-bw{background:linear-gradient(135deg,#f4f4f4 50%,#1a1a1a 50%)}
+.ss-pill[aria-pressed="true"] .ss-dot{border-color:rgba(26,18,0,.5)}
+.ss-note{margin:0 0 1rem;font-size:.85rem;color:#a9b0c0;line-height:1.5;max-width:440px}
+.ss-link{color:var(--accent2);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(244,191,104,.45)}
+.ss-link:hover{border-bottom-color:var(--accent2)}
+
+.ss-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:.9rem;perspective:1400px}
+.ss-shadow{position:absolute;left:50%;top:0;width:230px;height:690px;transform:translateX(-46%) rotate(4deg);border-radius:6px;background:linear-gradient(180deg,#f1e6cf,#e3d3b3);box-shadow:0 14px 30px rgba(0,0,0,.45);opacity:.55;pointer-events:none}
+.ss-strip{position:relative;display:block;width:230px;height:690px;padding:0;border:0;background:transparent;cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transform-style:preserve-3d;transition:transform .25s ease,filter .25s ease;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))}
+.ss-strip:hover{transform:translateY(-3px) rotate(-.6deg)}
+.ss-strip:active{transform:scale(.985)}
+.ss-deck{position:absolute;inset:0;display:block;transform-style:preserve-3d}
+.ss-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:2.6%;padding:4.3% 5.2% 0;border-radius:5px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:0;visibility:hidden;transform:rotateY(-80deg) translateX(6%);transition:transform .55s cubic-bezier(.4,.1,.2,1),opacity .35s ease,visibility 0s linear .55s;pointer-events:none}
+.ss-face.is-active{opacity:1;visibility:visible;transform:none;transition:transform .55s cubic-bezier(.4,.1,.2,1) .12s,opacity .3s ease .12s,visibility 0s;z-index:2}
+.ss-face.is-leaving{opacity:0;visibility:visible;transform:rotateY(80deg) translateX(-6%);transition:transform .45s cubic-bezier(.4,.1,.2,1),opacity .3s ease .15s,visibility 0s linear .45s;z-index:1}
+.ss-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.08));mix-blend-mode:screen}
+.ss-photos{display:flex;flex-direction:column;gap:2.6%;flex:1 1 auto;min-height:0}
+.ss-photos picture{display:block;flex:1 1 0;min-height:0;overflow:hidden;border-radius:2px;background:#2a2723}
+.ss-photos img{display:block;width:100%;height:100%;object-fit:cover}
+.ss-foot{flex:0 0 15.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05;padding:1% 0 2%;position:relative}
+.ss-rule{display:block;width:34%;height:1px;margin:0 0 5%;opacity:.8}
+.ss-title{display:block;font-weight:400}
+.ss-date{display:block;margin-top:3.5%;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+.ss-brand{display:inline-flex;align-items:center;gap:4px;margin-top:5%;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.ss-brand img{width:13px;height:13px;display:block}
+
+/* 1. Wedding: ivory with gold trim */
+.ss-wedding{background:#fbf7ee;box-shadow:inset 0 0 0 1px #e6dcc6,inset 0 0 0 4px #fbf7ee,inset 0 0 0 5px #c9a45c}
+.ss-wedding .ss-rule{background:#c9a45c}
+.ss-wedding .ss-title{font-family:Allura,cursive;font-size:34px;color:#3a2f22;line-height:1}
+.ss-wedding .ss-amp{font-family:Forum,Georgia,serif;font-size:.7em;color:#a8843f;padding:0 .05em}
+.ss-wedding .ss-date{color:#8a7448;font-family:Forum,Georgia,serif;font-size:11px}
+.ss-wedding .ss-brand{color:#8a7448}
+.ss-wedding .ss-photos picture{box-shadow:0 0 0 1px rgba(201,164,92,.55)}
+
+/* 2. Quinceanera: charcoal & gold */
+.ss-quince{background:linear-gradient(180deg,#1f1e23,#16151a);box-shadow:inset 0 0 0 1px #3a3428,inset 0 0 0 4px #1b1a1f,inset 0 0 0 5px #c9a45c}
+.ss-quince .ss-rule{background:linear-gradient(90deg,transparent,#e8a33d,transparent);width:60%;height:1px}
+.ss-quince .ss-title{font-family:Allura,cursive;font-size:31px;color:#f4bf68;line-height:1}
+.ss-quince .ss-title{font-size:27px}.ss-quince .ss-l1,.ss-quince .ss-l2{display:block}.ss-quince .ss-l2{font-size:1.2em;margin-top:-2%}
+.ss-quince .ss-date{color:#e8d3a8;font-family:Forum,Georgia,serif;font-size:11px}
+.ss-quince .ss-brand{color:#d9c49a}
+.ss-quince .ss-photos picture{box-shadow:0 0 0 1px rgba(232,163,61,.6)}
+.ss-quince .ss-brand img{filter:brightness(1.4)}
+
+/* 3. Birthday: warm, bold modern */
+.ss-birthday{background:linear-gradient(180deg,#fff5ea,#ffe8d6);box-shadow:inset 0 0 0 1px #f3d3b8}
+.ss-birthday .ss-rule{display:none}
+.ss-birthday .ss-title{font-family:Arial,"Helvetica Neue",sans-serif;font-weight:900;font-size:21px;letter-spacing:-.01em;color:#c2542f;text-transform:uppercase}
+.ss-birthday .ss-date{color:#8a5a3c;font-weight:700;font-size:9.5px}
+.ss-birthday .ss-brand{color:#8a5a3c}
+.ss-birthday .ss-photos picture{border-radius:6px}
+
+/* 4. Black & White Glam */
+.ss-bw{background:#f4f4f2;box-shadow:inset 0 0 0 1px #d6d6d2,inset 0 0 0 5px #f4f4f2,inset 0 0 0 6px #1a1a1a}
+.ss-bw .ss-rule{background:#1a1a1a;width:22%}
+.ss-bw .ss-title{font-family:Forum,Georgia,serif;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:#141414}
+.ss-bw .ss-date{color:#444;font-family:Forum,Georgia,serif;font-size:10.5px}
+.ss-bw .ss-brand{color:#444}
+.ss-bw .ss-brand img{filter:grayscale(1)}
+.ss-bw .ss-photos img{filter:grayscale(1) contrast(1.12)}
+
+.ss-hint{margin:0;display:inline-flex;align-items:center;gap:.4rem;font-size:.86rem;color:#d8dde8;letter-spacing:.02em}
+.ss-hint svg{color:var(--accent2);flex:none}
+.ss-count{color:#a9b0c0}.ss-count b{color:var(--accent2)}
+.ss-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){.ss-face,.ss-face.is-active,.ss-face.is-leaving{transition:opacity .25s ease,visibility 0s linear .25s;transform:none!important}.ss-face.is-active{transition:opacity .25s ease}.ss-strip,.ss-strip:hover{transition:none;transform:none}}
+
+@media(max-width:820px){
+ .strip-showcase{grid-template-columns:1fr;gap:1.6rem;padding:2rem 1.2rem 1.8rem;text-align:center}
+ .ss-copy{text-align:center;order:1}
+ .ss-stage{order:2}
+ .ss-lead,.ss-note{margin-left:auto;margin-right:auto}
+ .ss-pills{justify-content:center}
+}
+@media(max-width:520px){
+ .strip-showcase{margin-top:2.2rem;padding:1.7rem .9rem 1.5rem;border-radius:16px}
+ .ss-strip,.ss-shadow{width:210px;height:630px}
+ .ss-wedding .ss-title{font-size:31px}.ss-quince .ss-title{font-size:25px}.ss-birthday .ss-title{font-size:19px}.ss-bw .ss-title{font-size:15.5px}
+ .ss-pill{font-size:.86rem;padding:.45rem .8rem}
+}
+@media print{.strip-showcase{display:none}}
+
+/* Real strips from Baby Guerra's Gender Reveal (Sept 1, 2025): warm ivory-to-blush with gold */
+.ss-real{background:linear-gradient(180deg,#fffaf2 0%,#fdeee6 55%,#f9dde0 100%);box-shadow:inset 0 0 0 1px #efd9b8,inset 0 0 0 4px #fff8ef,inset 0 0 0 5px #d9a94f}
+.ss-real .ss-photos{flex:0 0 auto;gap:2.2%}
+.ss-real .ss-photos picture{flex:0 0 auto;aspect-ratio:1.48/1;box-shadow:0 0 0 1px rgba(217,169,79,.6)}
+.ss-real .ss-foot{flex:1 1 auto;padding:2% 0 3%}
+.ss-real .ss-rule{background:linear-gradient(90deg,transparent,#d9a94f,#e8a33d,#d9a94f,transparent);width:62%}
+.ss-real .ss-title{font-family:Allura,cursive;color:#8a5a2b;line-height:1}
+.ss-real .ss-l1,.ss-real .ss-l2{display:block}
+.ss-real .ss-l1{font-size:24px}
+.ss-real .ss-l2{font-size:28px;margin-top:-1%}
+.ss-real .ss-date{color:#9a6b3a;font-family:Forum,Georgia,serif;font-size:11px}
+.ss-real .ss-brand{color:#8a6a3c}
+.ss-dot-real{background:linear-gradient(135deg,#f6c9cf 50%,#9cc3ea 50%)}
+.ss-dot-real2{background:linear-gradient(135deg,#9cc3ea 50%,#f6c9cf 50%)}
+@media(max-width:520px){.ss-real .ss-l1{font-size:22px}.ss-real .ss-l2{font-size:26px}}

@@ -13,3 +13,17 @@ Slot 6          assets/photo-booth-strip-print.jpg                 https://www.p
 Share image     assets/og-logo-seal.jpg = seal logo card (unchanged)
 
 Omitted from the gallery (same tent scene as slot 2): assets/booth-red-backdrop-front.jpg
+
+Interactive 2x6 strip showcase on the homepage (added 2026-12-23), Pexels License (https://www.pexels.com/license/), free for commercial use, no attribution required. Stock sample photos, not Golden Hour events. Saved in assets/strip-samples/ as .jpg and .webp (520x460 crops):
+Wedding            wedding-1  https://www.pexels.com/photo/happy-groom-and-bride-posing-with-guests-at-party-17530034/
+                   wedding-2  https://www.pexels.com/photo/romantic-couple-embracing-during-wedding-35106506/
+                   wedding-3  https://www.pexels.com/photo/newlyweds-and-guests-smiling-together-17529931/
+Quinceanera        quince-1   https://www.pexels.com/photo/teenage-girl-in-a-dress-at-her-15th-birthday-party-17804650/
+                   quince-2   https://www.pexels.com/photo/elegant-quinceanera-celebration-in-red-dress-36719344/
+                   quince-3   https://www.pexels.com/photo/joyful-quinceanera-celebration-with-friends-35511820/
+Birthday           birthday-1 https://www.pexels.com/photo/joyful-birthday-celebration-with-friends-33038790/
+                   birthday-2 https://www.pexels.com/photo/group-of-friends-celebrating-birthday-in-party-hats-30682913/
+                   birthday-3 https://www.pexels.com/photo/lively-birthday-celebration-with-friends-indoors-photo-by-alexander-mass-32333368/
+Black & White Glam bw-1       https://www.pexels.com/photo/dynamic-black-and-white-portrait-of-five-friends-36517821/
+                   bw-2       https://www.pexels.com/photo/black-and-white-portrait-of-laughing-couple-30731107/
+                   bw-3       https://www.pexels.com/photo/black-and-white-portrait-of-three-smiling-friends-36752404/
