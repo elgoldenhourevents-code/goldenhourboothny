@@ -112,3 +112,8 @@
 .ss-dot-real{background:linear-gradient(135deg,#f6c9cf 50%,#9cc3ea 50%)}
 .ss-dot-real2{background:linear-gradient(135deg,#9cc3ea 50%,#f6c9cf 50%)}
 @media(max-width:520px){.ss-real .ss-l1{font-size:22px}.ss-real .ss-l2{font-size:26px}}
+
+/* Wedding: one full 2x6 sample strip image (Mr. & Mrs. Schwartz design) filling the same strip frame */
+.ss-face.ss-full{padding:0;gap:0;background:#fff}
+.ss-full .ss-fullimg{display:block;position:absolute;inset:0}
+.ss-full .ss-fullimg img{display:block;width:100%;height:100%;object-fit:cover}
